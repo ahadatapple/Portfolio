@@ -11,11 +11,11 @@ import { profile } from '../../data/site';
 
 const W = 1200;
 const H = 630;
-const INK = '#1a1a18';
-const MUTED = '#5c5c57';
-const ACCENT = '#1d5fd1';
-const BG = '#fbfbf9';
-const RULE = '#e2e1dc';
+const INK = '#0f1f2b';
+const MUTED = '#3d5761';
+const ACCENT = '#1f4d5a';
+const BG = '#f4fbfa';
+const RULE = '#d3e6e3';
 
 interface Card {
   kicker: string;

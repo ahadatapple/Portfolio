@@ -1,30 +1,91 @@
 ---
 import { profile } from '../data/site';
-import ContactLinks from './ContactLinks.astro';
+import Scribble from './Scribble.astro';
 
-const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'America/Chicago' });
 ---
 
 <footer class="site-footer">
-  <div class="container">
-    <p class="name">{profile.name} · {profile.location}</p>
-    <ContactLinks />
-    <p class="meta">Last updated {updated}.</p>
+  <section class="container-wide closing" aria-labelledby="closing-title">
+    <h2 id="closing-title">
+      Let’s build <span class="underlined">something.<Scribble kind="underline" /></span>
+    </h2>
+    <p>Internships, research, or a project worth measuring.</p>
+    <ul class="actions">
+      <li>
+        <a class="button button-primary" href={`mailto:${profile.email}`}>
+          Email me <span aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li><a class="button" href={profile.resume}>Résumé</a></li>
+      {
+        profile.github && (
+          <li>
+            <a class="button" href={profile.github}>GitHub</a>
+          </li>
+        )
+      }
+      <li><a class="button" href={profile.linkedin}>LinkedIn</a></li>
+    </ul>
+  </section>
+  <div class="container-wide base">
+    <p><span class="mark" aria-hidden="true">AR</span>{profile.name} · {profile.location}</p>
   </div>
 </footer>
 
 <style>
   .site-footer {
+    margin-top: var(--space-9);
+  }
+
+  .closing {
+    padding-block: var(--space-8);
+    text-align: center;
+  }
+
+  .closing p {
+    max-width: 32rem;
+    margin: var(--space-4) auto 0;
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) 0 0;
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-5) var(--space-6);
     border-top: 1px solid var(--rule);
-    padding-block: var(--space-6) var(--space-7);
-    margin-top: var(--space-7);
-  }
-
-  .site-footer .container > * + * {
-    margin-top: var(--space-3);
-  }
-
-  .name {
+    font-size: 0.9375rem;
     font-weight: 600;
+  }
+
+  .base p:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 7px;
+    background: #1f4d5a;
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 800;
   }
 </style>

@@ -2,10 +2,12 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import ContactLinks from '../components/ContactLinks.astro';
-import { profile, alsoShipped, skills, about, experience, education, honors } from '../data/site';
+import Scribble from '../components/Scribble.astro';
+import { profile, glance, alsoShipped, skills, about, experience, education, honors } from '../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const [firstName, ...restName] = profile.name.split(' ');
+const lastName = restName.join(' ');
 
 const person = {
   '@context': 'https://schema.org',
@@ -20,245 +22,397 @@ const person = {
 ---
 
 <Base jsonLd={person}>
-  <div class="container">
-    <section class="hero" aria-labelledby="hero-name">
-      <h1 id="hero-name">{profile.name}</h1>
-      <p class="hero-line">{profile.hero}</p>
-      <ul class="identity">
-        {profile.identity.map((item) => <li>{item}</li>)}
-      </ul>
-      <ContactLinks />
+  <section class="container-wide hero" aria-labelledby="hero-name">
+    <h1 id="hero-name">
+      {firstName} <span class="last">{lastName}.</span>
+    </h1>
+    <p class="hero-line">{profile.hero}</p>
+    <ul class="hero-actions">
+      <li>
+        <a class="button button-primary" href="#projects">See the work <span aria-hidden="true">→</span></a>
+      </li>
+      <li><a class="button" href={profile.resume}>Résumé</a></li>
+      {
+        profile.github && (
+          <li>
+            <a class="button" href={profile.github}>GitHub</a>
+          </li>
+        )
+      }
+      <li><a class="button" href={profile.linkedin}>LinkedIn</a></li>
+      <li><a class="button" href={`mailto:${profile.email}`}>Email</a></li>
+    </ul>
 
-      <h2 class="visually-hidden">Selected work</h2>
-      <ol class="rows">
-        {
-          projects.map((project) => (
-            <li>
-              <a href={`/projects/${project.id}`}>{project.data.title}</a>
-              <span class="row-line">{project.data.rowLine}</span>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
+    <dl class="card glance">
+      {
+        glance.map((item) => (
+          <div>
+            <dt>{item.label}</dt>
+            <dd>
+              <strong>{item.value}</strong>
+              <span>{item.detail}</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
 
-    <section id="projects" class="section" aria-labelledby="projects-title">
-      <h2 id="projects-title">Projects</h2>
-      <div class="cards">
-        {projects.map((project) => <ProjectCard project={project} />)}
-      </div>
-    </section>
+  <section id="experience" class="container-wide section" aria-labelledby="experience-title">
+    <div class="section-head">
+      <h2 id="experience-title">Experience.</h2>
+    </div>
+    <ol class="card xp">
+      {
+        experience.map((role) => (
+          <li>
+            <p class="when">{role.dates || 'Now'}</p>
+            <div>
+              <h3>
+                {role.title} <span class="org">· {role.org}</span>
+              </h3>
+              {role.body && <p class="role-body">{role.body}</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="xp-cta">
+      <a class="button button-primary" href={profile.resume}>Download résumé (PDF) <span aria-hidden="true">↓</span></a>
+    </p>
+  </section>
 
-    <section class="section" aria-labelledby="shipped-title">
-      <h2 id="shipped-title">Also shipped</h2>
-      <div class="short-cards">
-        {
-          alsoShipped.map((card) => (
-            <article class="short-card">
-              <h3>{card.title}</h3>
-              <p class="meta">
-                {card.context} · {card.dates}
-              </p>
-              <p>{card.body}</p>
-              {card.links.length > 0 && (
-                <ul class="link-row">
-                  {card.links.map((link) => (
-                    <li>
-                      <a href={link.href}>{link.label}</a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          ))
-        }
-      </div>
-    </section>
+  <section id="projects" class="container-wide section" aria-labelledby="projects-title">
+    <div class="section-head">
+      <h2 id="projects-title">
+        Three projects.<br />
+        <span class="underlined">Each one measured.<Scribble kind="underline" /></span>
+      </h2>
+    </div>
+    <div class="features">
+      {projects.map((project, i) => <ProjectCard project={project} index={i} />)}
+    </div>
+  </section>
 
-    <section class="section" aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills, with the work that shows them</h2>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Skill</th>
-              <th scope="col">Shown in</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              skills.map((row) => (
-                <tr>
-                  <th scope="row" class="skill">
-                    {row.skill}
-                  </th>
-                  <td>{row.evidence}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
+  <section class="container-wide section" aria-labelledby="shipped-title">
+    <div class="section-head">
+      <h2 id="shipped-title">Also shipped.</h2>
+    </div>
+    <div class="short-cards">
+      {
+        alsoShipped.map((card) => (
+          <article class="card short-card">
+            <p class="meta">
+              {card.context} · {card.dates}
+            </p>
+            <h3>{card.title}</h3>
+            <p>{card.body}</p>
+            {card.links.length > 0 && (
+              <ul class="link-row">
+                {card.links.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </section>
 
-    <section id="about" class="section" aria-labelledby="about-title">
-      <h2 id="about-title">About</h2>
-      <div class="about">
+  <section class="container-wide section" aria-labelledby="skills-title">
+    <div class="section-head">
+      <h2 id="skills-title">
+        Skills,<br />
+        <span class="underlined">with receipts.<Scribble kind="underline" /></span>
+      </h2>
+    </div>
+    <ul class="skills">
+      {
+        skills.map((row) => (
+          <li class="card">
+            <p class="skill">{row.skill}</p>
+            <p class="evidence">{row.evidence}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="about" class="container-wide section" aria-labelledby="about-title">
+    <div class="section-head">
+      <h2 id="about-title">About.</h2>
+    </div>
+    <div class="about">
         {about.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-
-      <h3 class="sub">Experience</h3>
-      <ol class="timeline">
-        {
-          experience.map((role) => (
-            <li>
-              <p class="role">
-                <strong>{role.title}</strong> · {role.org}
-              </p>
-              <p class="meta">{role.dates}</p>
-              {role.body && <p>{role.body}</p>}
-            </li>
-          ))
-        }
-      </ol>
-
-      <h3 class="sub">Education</h3>
-      <p class="role"><strong>{education.school}</strong> · {education.degree}</p>
-      <p class="meta">{education.dates}</p>
-      <p class="coursework"><span class="muted">Coursework:</span> {education.coursework}</p>
-
-      <h3 class="sub">Honors and activities</h3>
-      <ul class="honors">
-        {honors.map((item) => <li>{item}</li>)}
-      </ul>
-    </section>
-  </div>
+        <h3 class="sub">Education</h3>
+        <p><strong>{education.school}</strong> · {education.degree}</p>
+        <p class="meta">{education.dates}</p>
+        <p class="coursework"><span class="muted">Coursework:</span> {education.coursework}</p>
+        <h3 class="sub">Honors and activities</h3>
+        <ul class="honors">
+          {honors.map((item) => <li>{item}</li>)}
+        </ul>
+    </div>
+  </section>
 </Base>
 
 <style>
+  /* Hero: centered, oversized name. */
   .hero {
-    padding-block: var(--space-7) var(--space-6);
+    position: relative;
+    padding-block: calc(var(--space-8) + var(--space-4)) 0;
+    text-align: center;
   }
 
-  .hero > * + * {
-    margin-top: var(--space-4);
+
+
+  h1 {
+    font-size: clamp(3rem, 1.4rem + 8vw, 6.5rem);
+    letter-spacing: -0.05em;
+    line-height: 1;
   }
+
+  .last {
+    color: var(--accent-ink);
+  }
+
 
   .hero-line {
-    font-size: 1.25rem;
-    line-height: 1.45;
-    max-width: 34ch;
-  }
-
-  .identity {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    list-style: none;
-    padding: 0;
-    font-family: var(--mono);
-    font-size: 0.8125rem;
+    max-width: 36rem;
+    margin: var(--space-6) auto 0;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3rem);
+    line-height: 1.55;
     color: var(--muted);
   }
 
-  .rows {
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
     list-style: none;
     padding: 0;
-    margin-top: var(--space-6);
+    margin: var(--space-6) 0 0;
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /* At a glance: four facts a recruiter needs first. */
+  .glance {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    max-width: 60rem;
+    margin: var(--space-8) auto 0;
+    padding: var(--space-2);
+    text-align: left;
+  }
+
+  .glance > div {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .glance dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+  }
+
+  .glance dd {
+    margin: var(--space-2) 0 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .glance strong {
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .glance span {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* Experience: one row per role, dates on the left. */
+  .xp {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: var(--space-2) var(--space-6);
+    list-style: none;
+  }
+
+  .xp li {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+  }
+
+  .xp li + li {
     border-top: 1px solid var(--rule);
   }
 
-  .rows li:last-child {
-    border-bottom: 0;
+  .xp h3 {
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
   }
 
-  .rows li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding-block: var(--space-3);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .rows a {
-    font-weight: 600;
-  }
-
-  .row-line {
-    font-family: var(--mono);
-    font-size: 0.8125rem;
+  .org {
+    font-weight: 500;
     color: var(--muted);
   }
 
-  .cards,
+  .xp-cta {
+    margin-top: var(--space-6);
+    text-align: center;
+  }
+
+  /* Sections */
+  .features {
+    display: grid;
+    gap: var(--space-9);
+  }
+
   .short-cards {
     display: grid;
     gap: var(--space-5);
   }
 
-  .short-card > * + * {
-    margin-top: var(--space-2);
+  .short-card {
+    padding: var(--space-6);
   }
 
-  .short-card + .short-card {
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--rule);
+  .short-card > * + * {
+    margin-top: var(--space-3);
+  }
+
+  .short-card h3 {
+    font-size: 1.5rem;
+  }
+
+  .skills {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .skills li {
+    padding: var(--space-5);
+    border-radius: 20px;
   }
 
   .skill {
-    font-family: var(--sans);
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .evidence {
+    margin-top: var(--space-1);
     font-size: 0.9375rem;
-    font-weight: 550;
-    color: var(--text);
-    border-bottom-color: var(--rule);
+    color: var(--muted);
+  }
+
+
+
+  .about {
+    max-width: var(--measure);
+    margin-inline: auto;
   }
 
   .about > * + * {
     margin-top: var(--space-4);
   }
 
+  .about > p:first-child {
+    font-size: 1.1875rem;
+    line-height: 1.55;
+  }
+
   .sub {
-    margin-top: var(--space-6);
-    margin-bottom: var(--space-3);
-  }
-
-  .timeline,
-  .honors {
-    padding: 0;
-    list-style: none;
-  }
-
-  .timeline li {
-    padding-block: var(--space-3);
-  }
-
-  .timeline li + li {
-    border-top: 1px solid var(--rule);
-  }
-
-  .timeline li > * + * {
-    margin-top: var(--space-1);
+    margin-top: var(--space-6) !important;
+    font-size: 1.25rem;
   }
 
   .coursework {
-    margin-top: var(--space-2);
+    margin-top: var(--space-2) !important;
+  }
+
+  .honors {
+    padding: 0;
+    list-style: none;
   }
 
   .honors li {
     padding-block: var(--space-1);
   }
 
-  @media (min-width: 40rem) {
-    .rows li {
-      flex-direction: row;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-4);
+  .honors li::before {
+    content: '→';
+    margin-right: 0.5rem;
+    color: var(--accent);
+  }
+
+
+
+
+
+
+
+  .when {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    color: var(--accent-ink);
+  }
+
+  .role strong {
+    font-weight: 650;
+  }
+
+  .role-body {
+    margin-top: var(--space-1);
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+
+  @media (min-width: 44rem) {
+    .short-cards,
+    .skills {
+      grid-template-columns: repeat(2, 1fr);
     }
 
-    .row-line {
-      text-align: right;
-      max-width: 60%;
+  }
+
+  @media (min-width: 44rem) {
+    .xp li {
+      grid-template-columns: 10rem 1fr;
+      gap: var(--space-5);
     }
+  }
+
+  @media (min-width: 60rem) {
+    .skills,
+    .short-cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+
   }
 </style>

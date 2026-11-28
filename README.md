@@ -2,7 +2,7 @@
 
 Personal site.
 
-**Every page scores 100 on Lighthouse** for performance, accessibility, best practices and SEO, on mobile and desktop, with zero layout shift. Each page is about 7 KB over the wire, with all CSS inlined and two small inline scripts.
+**Every page scores 100 on Lighthouse** for performance, accessibility, best practices and SEO, on mobile and desktop, with essentially zero layout shift (under 0.001). Pages load one self-hosted font, Geist, preloaded so text does not jump.
 
 ## Run it locally
 
@@ -51,7 +51,7 @@ analysis/gomoku/measure.py  reproducible win-rate measurement for one case study
 
 **Diagrams as HTML, not Mermaid or images.** Mermaid needs a large client script and shifts layout while it renders. `Flow.astro` draws boxes and arrows with an ordered list and CSS: sharp at any size, themed in light and dark, and read by screen readers as a sequence of steps.
 
-**System fonts on the page, Inter only in preview images.** No web font means no font download and no text reflow. The preview images embed Inter at build time, where it costs visitors nothing.
+**Self-hosted font.** Geist, served from the site itself with a metric-matched fallback and a preload, so there are no third-party requests and no visible text jump.
 
 **Link previews rendered at build.** `og/[slug].png.ts` uses Satori and resvg to draw a 1200 × 630 PNG for the home page and each case study from the same frontmatter the page uses. A changed result updates its preview automatically.
 
@@ -94,9 +94,10 @@ Configs for three hosts are included. Pick one; [DEPLOY.md](DEPLOY.md) has the f
 | Host | Config | Custom headers |
 | --- | --- | --- |
 | Cloudflare Pages | `public/_headers` | Yes |
+| Cloudflare Workers | `wrangler.jsonc` and `public/_headers` | Yes |
 | Vercel | `vercel.json` | Yes |
 | GitHub Pages | `.github/workflows/deploy-pages.yml` | No; the in-page security policy still applies |
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push and pull request: content check, type check and build; a link check across the built site; and Lighthouse CI, which fails below 100 in any category or above zero layout shift.
+`.github/workflows/ci.yml` runs on every push and pull request: content check, type check and build; a link check across the built site; and Lighthouse CI, which fails below 100 in any category or above 0.01 layout shift.

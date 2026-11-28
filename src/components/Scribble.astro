@@ -1,0 +1,34 @@
+---
+// Hand-drawn marks in the accent colour: a loose underline or a loop around a
+// word. Decorative only, so hidden from screen readers.
+interface Props {
+  kind: 'underline' | 'loop';
+}
+const { kind } = Astro.props;
+---
+
+{
+  kind === 'underline' ? (
+    <svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path
+        d="M2 8.5C52 5.2 104 4.1 156 4.6c47 .4 95 2 142 4.4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+  ) : (
+    <svg class="loop" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path
+        d="M186 9C118 3 30 14 12 50c-16 33 50 60 142 61 92 1 140-24 138-55C290 27 236 10 160 9 112 8 70 14 52 22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+  )
+}

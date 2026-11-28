@@ -1,5 +1,7 @@
 ---
+import '@fontsource-variable/geist/wght.css';
 import '../styles/global.css';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { meta, profile } from '../data/site';
@@ -39,11 +41,12 @@ const image = abs(ogImage);
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
     {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
-    <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4fbfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1f2b" media="(prefers-color-scheme: dark)" />
 
     <!-- Open Graph: LinkedIn, Slack, Discord, iMessage, Facebook -->
     <meta property="og:type" content={type} />

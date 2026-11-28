@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Scribble from '../../components/Scribble.astro';
 import { profile } from '../../data/site';
 
 export async function getStaticPaths() {
@@ -36,35 +37,30 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
       <p class="back"><a href="/#projects">← All projects</a></p>
       <h1 id="case-title">{d.title}</h1>
       <p class="result">{d.result}</p>
-      <dl class="facts">
-        <div>
-          <dt>Role</dt>
-          <dd>{d.role}</dd>
-        </div>
-        <div>
-          <dt>Where</dt>
-          <dd>{d.org}</dd>
-        </div>
-        <div>
-          <dt>When</dt>
-          <dd>{d.dates}</dd>
-        </div>
-        <div>
-          <dt>Stack</dt>
-          <dd>{d.stack.join(', ')}</dd>
-        </div>
-      </dl>
+      <ul class="facts" aria-label="Project facts">
+        <li>{d.role}</li>
+        <li>{d.org}</li>
+        <li>{d.dates}</li>
+      </ul>
+      <ul class="stack-list stack" aria-label="Stack">
+        {d.stack.map((item) => <li>{item}</li>)}
+      </ul>
       {
         d.links.length > 0 && (
-          <ul class="link-row">
+          <ul class="links">
             {d.links.map((link) => (
               <li>
-                <a href={link.href}>{link.label}</a>
+                <a class="button button-primary" href={link.href}>
+                  {link.label} <span aria-hidden="true">→</span>
+                </a>
               </li>
             ))}
           </ul>
         )
       }
+    </header>
+
+    <div class="intro">
       {
         d.status && (
           <p class="callout">
@@ -75,8 +71,7 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
       <p class="summary">{d.summary}</p>
       {
         sections.length > 1 && (
-          <nav class="toc" aria-label="On this page">
-            <p class="section-label">On this page</p>
+          <nav class="card toc" aria-label="On this page">
             <ol>
               {sections.map((h) => (
                 <li>
@@ -87,22 +82,28 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
           </nav>
         )
       }
-    </header>
+    </div>
 
     <div class="prose">
       <Content />
     </div>
 
-    <footer class="case-footer">
+    <footer class="card case-footer">
       <p class="section-label">Next project</p>
-      <p><a class="next" href={`/projects/${next.id}`}>{next.data.title} →</a></p>
+      <a class="next" href={`/projects/${next.id}`}>
+        <span class="underlined">{next.data.title}<Scribble kind="underline" /></span> <span aria-hidden="true">→</span>
+      </a>
     </footer>
   </article>
 </Base>
 
 <style>
   .case {
-    padding-top: var(--space-6);
+    padding-top: var(--space-7);
+  }
+
+  .case-header {
+    text-align: center;
   }
 
   .case-header > * + * {
@@ -111,56 +112,155 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
 
   .back {
     font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .back a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .back a:hover {
+    color: var(--text);
+  }
+
+  .kicker {
+    font-size: 1.6rem;
+    line-height: 1;
+    transform: rotate(-2deg);
+    margin-top: var(--space-6) !important;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 1.5rem + 4vw, 4rem);
+    letter-spacing: -0.045em;
+    margin-top: var(--space-2) !important;
   }
 
   .result {
-    font-size: 1.1875rem;
-    line-height: 1.45;
-  }
-
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: var(--space-3) var(--space-5);
-    margin: var(--space-5) 0 0;
-    padding-block: var(--space-4);
-    border-block: 1px solid var(--rule);
-  }
-
-  .facts dt {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    max-width: 34rem;
+    margin-inline: auto;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3rem);
+    line-height: 1.5;
     color: var(--muted);
   }
 
-  .facts dd {
-    margin: 0;
-    font-size: 0.9375rem;
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-6) !important;
+  }
+
+  .facts li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+
+
+  .stack {
+    justify-content: center;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-5) !important;
+  }
+
+  .intro {
+    margin-top: var(--space-8);
+  }
+
+  .intro > * + * {
+    margin-top: var(--space-5);
   }
 
   .summary {
-    font-size: 1.0625rem;
+    font-size: 1.1875rem;
+    line-height: 1.6;
+  }
+
+  .toc {
+    padding: var(--space-5) var(--space-6);
+    border-radius: 20px;
   }
 
   .toc ol {
+    list-style: none;
     margin: 0;
-    padding-left: 1.25rem;
+    padding: 0;
+  }
+
+  .toc li {
+    display: flex;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
   }
 
   .toc li + li {
-    margin-top: var(--space-1);
-  }
-
-  .case-footer {
-    margin-top: var(--space-8);
-    padding-top: var(--space-5);
     border-top: 1px solid var(--rule);
   }
 
+  .toc-n {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    color: var(--accent-ink);
+    padding-top: 0.15rem;
+  }
+
+  .toc a {
+    font-weight: 550;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+
+  .prose {
+    margin-top: var(--space-2);
+  }
+
+  .case-footer {
+    margin-top: var(--space-9);
+    padding: var(--space-7) var(--space-6);
+    text-align: center;
+  }
+
+  .case-footer .hand {
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
   .next {
-    font-size: 1.125rem;
-    font-weight: 600;
+    display: inline-block;
+    margin-top: var(--space-3);
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .case-footer .muted {
+    max-width: 30rem;
+    margin: var(--space-4) auto 0;
   }
 </style>

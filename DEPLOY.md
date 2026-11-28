@@ -10,7 +10,7 @@ Work top to bottom. Each section ends with a check you can run, so "done" means 
 
 ## 2. Choose a host and deploy
 
-All three serve the site for free. Cloudflare Pages is the recommended default: it applies the security and caching headers in `public/_headers` with no extra setup.
+All of these serve the site for free. Cloudflare Pages is the recommended default: it applies the security and caching headers in `public/_headers` with no extra setup.
 
 ### Cloudflare Pages (recommended)
 
@@ -19,6 +19,16 @@ All three serve the site for free. Cloudflare Pages is the recommended default: 
 - [ ] Build command `npm run build`, output directory `dist`.
 - [ ] Environment variable (Production): `NODE_VERSION` = `22`. The site address, `https://ahadatapple.dev`, is already set in `astro.config.mjs`.
 - [ ] Deploy. `_headers` is picked up automatically from `dist/`.
+
+### Cloudflare Workers
+
+Cloudflare's dashboard often opens the Workers setup instead of Pages. That works too: `wrangler.jsonc` tells Workers to serve `dist/`, with the same `_headers`, clean URLs and 404 page.
+
+- [ ] Workers & Pages → Create → Import a repository → select the repo.
+- [ ] Project name `portfolio` (it must match `name` in `wrangler.jsonc`).
+- [ ] Build command `npm run build`, deploy command `npx wrangler deploy`.
+- [ ] Deploy. The site appears at a `*.workers.dev` address.
+- [ ] Custom domain: the Worker → Settings → Domains & Routes → Add → Custom domain → `ahadatapple.dev`, then again for `www.ahadatapple.dev`.
 
 ### Vercel
 

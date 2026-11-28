@@ -3,42 +3,78 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  index: number;
 }
 
-const { project } = Astro.props;
+const { project, index } = Astro.props;
 const { title, role, org, dates, summary, result, stack, status } = project.data;
 const href = `/projects/${project.id}`;
 const headingId = `card-${project.id}`;
+// The row line reads "context · headline result"; the panel shows the result.
+const [context, ...rest] = project.data.rowLine.split(' · ').filter((part) => part !== 'preliminary');
+const joined = rest.length ? rest.join(' · ') : context;
+const headline = joined.charAt(0).toUpperCase() + joined.slice(1);
 ---
 
-<article class="card" aria-labelledby={headingId}>
-  <p class="meta">{role} · {org} · {dates}</p>
-  <h3 id={headingId}><a href={href}>{title}</a></h3>
-  <p>{summary}</p>
-  <p class="result">
-    <strong>{status ? 'Result so far:' : 'Result:'}</strong>{' '}
-    {result}
-  </p>
-  <ul class="stack-list" aria-label="Stack">
-    {stack.map((item) => <li>{item}</li>)}
-  </ul>
-  <p class="more"><a href={href}>Read the write-up<span class="visually-hidden">: {title}</span> <span aria-hidden="true">→</span></a></p>
+<article class:list={['feature', { flip: index % 2 === 1 }]} aria-labelledby={headingId}>
+  <div class="panel" aria-hidden="true">
+    <p class="panel-headline">{headline}</p>
+  </div>
+  <div class="body">
+    <h3 id={headingId}><a href={href}>{title}</a></h3>
+    <p class="where">{role} · {org} · {dates}</p>
+    <p>{summary}</p>
+    <p class="result"><strong>{status ? 'So far:' : 'Result:'}</strong> {result}</p>
+    <ul class="stack-list" aria-label="Stack">
+      {stack.map((item) => <li>{item}</li>)}
+    </ul>
+    <p>
+      <a class="button" href={href}>
+        Read the write-up<span class="visually-hidden">: {title}</span> <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  </div>
 </article>
 
 <style>
-  .card {
-    padding: var(--space-5);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    background: var(--surface);
+  .feature {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
   }
 
-  .card > * + * {
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    min-height: 13rem;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--accent-tint);
+    overflow: hidden;
+  }
+
+
+  .panel-headline {
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+
+  .body > * + * {
     margin-top: var(--space-3);
   }
 
   h3 {
-    font-size: 1.25rem;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
   }
 
   h3 a {
@@ -48,14 +84,35 @@ const headingId = `card-${project.id}`;
 
   h3 a:hover {
     text-decoration: underline;
+    text-decoration-color: var(--accent);
   }
 
-  .result {
-    padding-left: var(--space-3);
-    border-left: 3px solid var(--accent);
+  .where {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--muted);
   }
 
-  .more {
-    font-weight: 550;
+  .result strong {
+    font-weight: 650;
+  }
+
+  .body > :last-child {
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 52rem) {
+    .feature {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-8);
+    }
+
+    .flip .panel {
+      order: 2;
+    }
+
+    .panel {
+      min-height: 17rem;
+    }
   }
 </style>

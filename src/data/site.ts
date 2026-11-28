@@ -18,6 +18,14 @@ export const profile = {
   resumeEE: '/resume-ee.pdf',
 };
 
+// The four facts a recruiter looks for first, shown under the name.
+export const glance: { label: string; value: string; detail: string }[] = [
+  { label: 'Studying', value: 'ECE at Rice University', detail: 'B.S. expected May 2030' },
+  { label: 'Next', value: 'Amazon', detail: 'Incoming intern, Summer 2027' },
+  { label: 'Now', value: 'Alfred · Yamagami Lab', detail: 'Backend co-founder · undergraduate researcher' },
+  { label: 'Core skills', value: 'Python, TypeScript, SQL', detail: 'ML for time-series data, APIs, QA' },
+];
+
 export const meta = {
   title: 'Ahad Rahman · Software and ML engineering',
   description:
@@ -33,6 +41,13 @@ export interface ShortCard {
 }
 
 export const alsoShipped: ShortCard[] = [
+  {
+    title: 'Alfred',
+    context: 'Co-founder, backend',
+    dates: 'Waitlist open',
+    body: 'An assistant in the Mac’s notch that keeps up with email, calendar and what you are working on, and has the work ready before you ask. I built the API flows between the app and the services it relies on, with reliable handling of requests, responses and errors, and tested it on real, varied use instead of our demo cases.',
+    links: [{ label: 'meetalfred.app', href: 'https://www.meetalfred.app' }],
+  },
   {
     title: 'NEST360 resources page',
     context: 'RiceApps',
@@ -55,7 +70,8 @@ export const skills: { skill: string; evidence: string }[] = [
   { skill: 'Game-tree search, heuristic design', evidence: 'Gomoku engine' },
   { skill: 'Next.js, React, TypeScript', evidence: 'ECODASH, AscentUP fixes' },
   { skill: 'SQL, Supabase (PostgreSQL)', evidence: 'AscentUP, ECODASH' },
-  { skill: 'Docker, Git, debugging and QA', evidence: 'AscentUP' },
+  { skill: 'API design, error handling', evidence: 'Alfred' },
+  { skill: 'Docker, Git, debugging and QA', evidence: 'AscentUP, Alfred' },
   { skill: 'Figma to code, frontend components', evidence: 'NEST360' },
 ];
 
@@ -77,6 +93,12 @@ export const experience: Role[] = [
     org: 'Amazon',
     dates: 'Summer 2027',
     body: '',
+  },
+  {
+    title: 'Co-founder, backend',
+    org: 'Alfred',
+    dates: '',
+    body: 'Built and managed the API flows between the app and the services it depends on, so requests, responses and errors are handled reliably. Tested Alfred in real-world use, not just on our demo cases, and turned what broke into bug fixes and design changes. Checked that it held up on new, varied inputs instead of being overfit to the examples we built it around.',
   },
   {
     title: 'Undergraduate Researcher',
