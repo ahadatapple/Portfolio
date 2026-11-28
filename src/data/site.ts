@@ -42,24 +42,17 @@ export interface ShortCard {
 
 export const alsoShipped: ShortCard[] = [
   {
-    title: 'Alfred',
-    context: 'Co-founder, backend',
-    dates: 'Waitlist open',
-    body: 'An assistant in the Mac’s notch that keeps up with email, calendar and what you are working on, and has the work ready before you ask. I built the API flows between the app and the services it relies on, with reliable handling of requests, responses and errors, and tested it on real, varied use instead of our demo cases.',
-    links: [{ label: 'meetalfred.app', href: 'https://www.meetalfred.app' }],
-  },
-  {
     title: 'NEST360 resources page',
     context: 'RiceApps',
     dates: 'Sep 2026 to present',
-    body: 'A redesigned resources page for NEST360, a newborn-health nonprofit. I implemented the Figma design with topic filtering, sorting and colour-coded tags, and built reusable gallery components with a student team. Six pull requests merged through code review.',
+    body: 'Redesigned resources page for a newborn-health nonprofit, built from Figma with filtering, sorting and tags. Six merged pull requests.',
     links: [],
   },
   {
     title: 'ECODASH',
     context: 'Klein Hacks',
     dates: 'Feb 2026',
-    body: 'A marketplace that matches unwanted items with neighbors, haulers and recyclers. Built and pitched in Next.js, React, TypeScript and Supabase within the hackathon time limit. 3rd place, Group Innovation.',
+    body: 'Marketplace matching unwanted items with neighbors, haulers and recyclers. Next.js and Supabase. 3rd place, Group Innovation.',
     links: [],
   },
 ];
@@ -76,8 +69,7 @@ export const skills: { skill: string; evidence: string }[] = [
 ];
 
 export const about: string[] = [
-  'I am a first-year Electrical and Computer Engineering student at Rice University, graduating in May 2030. I do research in the Yamagami Lab on gesture recognition for accessible XR, write frontend code for RiceApps, and will intern at Amazon in Summer 2027.',
-  'I work the same way on every project. I build the thing, build a way to measure it, and report what the measurement says, including where it falls short. Every Gomoku change ran through a 20-game tournament. The AscentUP bug reports have SQL checks behind them. The gesture results state how many recordings were held out.',
+  'I build the thing, build a way to measure it, and report what the measurement says, including where it falls short.',
 ];
 
 export interface Role {
@@ -85,6 +77,7 @@ export interface Role {
   org: string;
   dates: string;
   body: string;
+  link?: { label: string; href: string };
 }
 
 export const experience: Role[] = [
@@ -98,31 +91,32 @@ export const experience: Role[] = [
     title: 'Co-founder, backend',
     org: 'Alfred',
     dates: '',
-    body: 'Built and managed the API flows between the app and the services it depends on, so requests, responses and errors are handled reliably. Tested Alfred in real-world use, not just on our demo cases, and turned what broke into bug fixes and design changes. Checked that it held up on new, varied inputs instead of being overfit to the examples we built it around.',
+    body: 'Built the backend API flows between the app and its services, with reliable error handling. Tested it on real, varied use, not just demos, and fixed what broke.',
+    link: { label: 'meetalfred.app', href: 'https://www.meetalfred.app' },
   },
   {
     title: 'Undergraduate Researcher',
     org: 'Yamagami Lab, Rice University',
     dates: 'Sep 2026 to present',
-    body: 'Building a gesture-recognition pipeline for accessible XR input. Recorded and processed a dataset of 121 gesture videos. Comparing SVM, Random Forest and MiniRocket classifiers in Python. Present results in lab meetings.',
+    body: 'Building gesture recognition from video for accessible XR. Comparing SVM, Random Forest and MiniRocket on 121 self-recorded videos.',
   },
   {
     title: 'Software Engineer',
     org: 'RiceApps (NEST360)',
     dates: 'Sep 2026 to present',
-    body: 'Shipped a redesigned resources page for a newborn-health nonprofit from a Figma design, with topic filtering, sorting and colour-coded tags. Built reusable gallery components. Six pull requests merged through code review.',
+    body: 'Shipped a redesigned resources page for a newborn-health nonprofit from a Figma design. Six merged pull requests.',
   },
   {
     title: 'Software Engineering Intern',
     org: 'AscentUP',
     dates: 'Jul to Aug 2026',
-    body: 'Worked on the web app of a health startup AscentUP partnered with. Ran QA across 7 modules of its Next.js and Supabase app using UI testing, code tracing and SQL checks against a 41-table database, and found 20 bugs. Resolved 6 Docker, Supabase and Git environment blockers. Shipped 2 production fixes and documented each fix for the team.',
+    body: 'QA on a health startup’s Next.js and Supabase app: 20 bugs found, 6 environment blockers fixed, 2 production fixes shipped.',
   },
   {
     title: 'Rice Emerging Scholars Program',
     org: 'Rice University',
     dates: 'Jun to Aug 2026',
-    body: 'Built a Gomoku engine in Python with a hand-written evaluation. Found a weak opening by playtesting and fixed it, taking the engine from 14 of 20 to 20 of 20 against the hardest bot from an empty board. Presented at Rice’s STEM Symposium in one of 38 first-year spots.',
+    body: 'Gomoku engine in Python. Playtesting exposed a weak opening; fixing it took the engine from 14 of 20 to 20 of 20 against the hardest bot. STEM Symposium presenter.',
   },
 ];
 

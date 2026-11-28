@@ -72,6 +72,11 @@ const person = {
                 {role.title} <span class="org">· {role.org}</span>
               </h3>
               {role.body && <p class="role-body">{role.body}</p>}
+              {role.link && (
+                <p class="role-link">
+                  <a href={role.link.href}>{role.link.label}</a>
+                </p>
+              )}
             </div>
           </li>
         ))
@@ -124,21 +129,18 @@ const person = {
 
   <section class="container-wide section" aria-labelledby="skills-title">
     <div class="section-head">
-      <h2 id="skills-title">
-        Skills,<br />
-        <span class="underlined">with receipts.<Scribble kind="underline" /></span>
-      </h2>
+      <h2 id="skills-title">Skills.</h2>
     </div>
-    <ul class="skills">
+    <dl class="card skills">
       {
         skills.map((row) => (
-          <li class="card">
-            <p class="skill">{row.skill}</p>
-            <p class="evidence">{row.evidence}</p>
-          </li>
+          <div>
+            <dt>{row.skill}</dt>
+            <dd>{row.evidence}</dd>
+          </div>
         ))
       }
-    </ul>
+    </dl>
   </section>
 
   <section id="about" class="container-wide section" aria-labelledby="about-title">
@@ -147,9 +149,6 @@ const person = {
     </div>
     <div class="about">
         {about.map((paragraph) => <p>{paragraph}</p>)}
-        <h3 class="sub">Education</h3>
-        <p><strong>{education.school}</strong> · {education.degree}</p>
-        <p class="meta">{education.dates}</p>
         <p class="coursework"><span class="muted">Coursework:</span> {education.coursework}</p>
         <h3 class="sub">Honors and activities</h3>
         <ul class="honors">
@@ -285,7 +284,7 @@ const person = {
   /* Sections */
   .features {
     display: grid;
-    gap: var(--space-9);
+    gap: var(--space-8);
   }
 
   .short-cards {
@@ -307,27 +306,38 @@ const person = {
 
   .skills {
     display: grid;
-    gap: var(--space-4);
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    gap: 0 var(--space-6);
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-6);
   }
 
-  .skills li {
-    padding: var(--space-5);
-    border-radius: 20px;
+  .skills > div {
+    display: grid;
+    gap: 0.1rem;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
   }
 
-  .skill {
+  .skills dt {
     font-weight: 650;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
-  .evidence {
-    margin-top: var(--space-1);
+  .skills dd {
+    margin: 0;
     font-size: 0.9375rem;
     color: var(--muted);
   }
+
+  .role-link {
+    margin-top: var(--space-1);
+    font-size: 0.9375rem;
+    font-weight: 550;
+  }
+
+
+
 
 
 
@@ -408,9 +418,8 @@ const person = {
   }
 
   @media (min-width: 60rem) {
-    .skills,
     .short-cards {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
     }
 
 

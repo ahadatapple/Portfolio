@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { project, index } = Astro.props;
-const { title, role, org, dates, summary, result, stack, status } = project.data;
+const { title, role, org, dates, result, stack, status } = project.data;
 const href = `/projects/${project.id}`;
 const headingId = `card-${project.id}`;
 // The row line reads "context · headline result"; the panel shows the result.
@@ -23,7 +23,6 @@ const headline = joined.charAt(0).toUpperCase() + joined.slice(1);
   <div class="body">
     <h3 id={headingId}><a href={href}>{title}</a></h3>
     <p class="where">{role} · {org} · {dates}</p>
-    <p>{summary}</p>
     <p class="result"><strong>{status ? 'So far:' : 'Result:'}</strong> {result}</p>
     <ul class="stack-list" aria-label="Stack">
       {stack.map((item) => <li>{item}</li>)}
@@ -49,7 +48,7 @@ const headline = joined.charAt(0).toUpperCase() + joined.slice(1);
     flex-direction: column;
     justify-content: flex-end;
     gap: var(--space-3);
-    min-height: 13rem;
+    min-height: 10rem;
     padding: var(--space-6);
     border-radius: var(--radius-lg);
     background: var(--accent-tint);
@@ -112,7 +111,7 @@ const headline = joined.charAt(0).toUpperCase() + joined.slice(1);
     }
 
     .panel {
-      min-height: 17rem;
+      min-height: 14rem;
     }
   }
 </style>
