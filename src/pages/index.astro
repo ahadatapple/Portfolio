@@ -67,7 +67,7 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
       <h1 id="hero-title" class="name">
         <Wordmark lines={['AHAD', 'RAHMAN']} align={[0, 1]} draw label={profile.name} />
       </h1>
-      <div class="arm"><div class="arm-in"><div class="tilt" data-tilt><EmgArm /></div></div></div>
+      <div class="arm"><div class="arm-in"><EmgArm /></div></div>
       <div class="shapes" aria-hidden="true">
         <span class="shape s-circle"><span></span></span>
         <span class="shape s-arch"><span></span></span>
@@ -326,15 +326,7 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
     transform-origin: 40% 0;
   }
 
-  .tilt {
-    height: 100%;
-    transform-style: preserve-3d;
-    transform: rotateY(var(--tilt-y, 0deg)) rotateX(var(--tilt-x, 0deg));
-    transition: transform 0.8s var(--ease);
-  }
-
   .arm-in {
-    perspective: 1400px;
     height: 100%;
     animation: arm-in 1.6s var(--ease) 0.3s both;
   }
