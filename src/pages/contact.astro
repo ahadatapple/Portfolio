@@ -13,7 +13,8 @@ import { profile } from '../data/site';
       <ul class="arrow-list">
         <li><a href={profile.linkedin}>LinkedIn</a></li>
         {profile.github && <li><a href={profile.github}>GitHub</a></li>}
-        <li><a href={profile.resume}>Résumé (PDF)</a></li>
+        <li><a href={profile.resume}>Résumé, software version</a></li>
+        <li><a href={profile.resumeEE}>Résumé, hardware version</a></li>
       </ul>
       <p class="buttons">
         <a class="button button-solid" href={`mailto:${profile.email}`}>Send an email</a>
