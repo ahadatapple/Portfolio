@@ -4,6 +4,7 @@ import Wordmark from '../components/Wordmark.astro';
 import DotField from '../components/DotField.astro';
 import Pills from '../components/Pills.astro';
 import Scene from '../components/Scene.astro';
+import EmgArm from '../components/EmgArm.astro';
 import { profile, experience, education, recognition } from '../data/site';
 
 const jsonLd = {
@@ -66,6 +67,7 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
       <h1 id="hero-title" class="name">
         <Wordmark lines={['AHAD', 'RAHMAN']} align={[0, 1]} draw label={profile.name} />
       </h1>
+      <div class="arm"><div class="arm-in"><EmgArm /></div></div>
       <div class="shapes" aria-hidden="true">
         <span class="shape s-circle"><span></span></span>
         <span class="shape s-arch"><span></span></span>
@@ -312,6 +314,28 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
     color: var(--ink);
     transform: translateY(calc(var(--p, 0) * -40vh));
     opacity: calc(1 - var(--p, 0) * 1.6);
+  }
+
+  .arm {
+    position: absolute;
+    top: 3.5rem;
+    right: 2%;
+    height: calc(100svh - 6rem);
+    aspect-ratio: 560 / 760;
+    transform: translateY(calc(var(--p, 0) * -22vh)) rotate(calc(var(--p, 0) * -6deg));
+    transform-origin: 40% 0;
+  }
+
+  .arm-in {
+    height: 100%;
+    animation: arm-in 1.6s var(--ease) 0.3s both;
+  }
+
+  @keyframes arm-in {
+    from {
+      opacity: 0;
+      transform: translateY(-14%) rotate(4deg);
+    }
   }
 
   .shapes {
@@ -964,6 +988,12 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
 
   /* Wider screens */
   @media (min-width: 60rem) {
+    .name {
+      right: auto;
+      width: min(58%, 62rem);
+      margin: 0;
+    }
+
     .split {
       grid-template-columns: 1fr 1.05fr;
       gap: var(--space-8);
@@ -986,7 +1016,16 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
     }
 
     .name {
-      top: 7.5rem;
+      top: 6rem;
+    }
+
+    .arm {
+      top: auto;
+      bottom: 6svh;
+      right: auto;
+      left: 50%;
+      height: 56svh;
+      margin-left: calc(-28svh * 560 / 760);
     }
 
     .s-arch {

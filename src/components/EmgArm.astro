@@ -1,0 +1,411 @@
+---
+// A forearm wearing four EMG electrodes. The hand cycles through gestures
+// (open, fist, point), pulses run along the leads to a recorder, and the
+// four-channel readout spikes with each gesture. One 8-second cycle drives
+// everything, so the signals stay in step with the hand.
+
+// Seeded noise for the EMG traces: spiky, like raw surface EMG.
+let s = 11;
+const rand = () => {
+  s = (s * 16807) % 2147483647;
+  return (s - 1) / 2147483646;
+};
+const traceWidth = 200;
+const trace = () => {
+  const pts: string[] = [];
+  for (let x = 0; x <= traceWidth * 2; x += 3) {
+    const spike = rand() < 0.12 ? 2.2 : 1;
+    pts.push(`${x},${((rand() - 0.5) * 16 * spike).toFixed(1)}`);
+  }
+  return pts.join(' ');
+};
+const channels = [0, 1, 2, 3].map((i) => ({ i, points: trace() }));
+
+const pads = [
+  { n: 1, x: 158, y: 120 },
+  { n: 2, x: 222, y: 150 },
+  { n: 3, x: 166, y: 255 },
+  { n: 4, x: 226, y: 290 },
+];
+const device = { x: 370, y: 150 };
+const lead = (p: { x: number; y: number }, i: number) =>
+  `M${p.x + 15} ${p.y + 25} C ${p.x + 90} ${p.y + 40}, ${device.x - 70} ${device.y + 20 + i * 12}, ${device.x} ${device.y + 22 + i * 12}`;
+
+const fingers = [
+  { cls: 'f-index', x: 150, len: 92 },
+  { cls: 'f-middle', x: 179, len: 102 },
+  { cls: 'f-ring', x: 208, len: 96 },
+  { cls: 'f-little', x: 236, len: 78 },
+];
+---
+
+<svg class="emg-arm" viewBox="0 0 560 760" role="img" aria-label="Illustration: a forearm wearing four EMG electrodes, with live muscle signals as the hand makes gestures">
+  <defs>
+    <clipPath id="readout-clip"><rect x="352" y="300" width="186" height="190" rx="22"></rect></clipPath>
+  </defs>
+
+  <g class="sway">
+    <!-- Forearm, with a shirt cuff where it starts -->
+    <path class="skin" d="M112 -40 C 104 120, 128 330, 146 478 L 258 478 C 272 330, 300 120, 290 -40 Z"></path>
+    <rect class="cuff" x="98" y="-70" width="206" height="96" rx="34"></rect>
+    <path class="muscle" d="M150 50 C 160 150, 175 260, 182 380"></path>
+    <path class="muscle" d="M250 20 C 245 140, 232 250, 226 370"></path>
+    <path class="muscle" d="M205 60 C 206 170, 204 280, 204 420"></path>
+
+    <!-- Hand: palm, thumb and four fingers that curl with each gesture -->
+    <g class="hand">
+      <rect class="skin" x="136" y="462" width="132" height="128" rx="46"></rect>
+      <rect class="skin finger f-thumb" x="104" y="498" width="30" height="86" rx="15"></rect>
+      {fingers.map((f) => <rect class:list={['skin', 'finger', f.cls]} x={f.x} y="560" width="26" height={f.len} rx="13" />)}
+      <path class="crease" d="M160 520 C 185 540, 225 540, 248 515"></path>
+    </g>
+
+    <!-- Leads from each electrode to the recorder, with pulses running along them -->
+    {pads.map((p, i) => <path class="lead" d={lead(p, i)} />)}
+    {pads.map((p, i) => <path class:list={['pulse', `p${i}`]} d={lead(p, i)} pathLength="1" />)}
+
+    <!-- Electrodes -->
+    {
+      pads.map((p) => (
+        <g class:list={['pad', `pad${p.n}`]}>
+          <rect x={p.x} y={p.y} width="30" height="50" rx="15" />
+          <text x={p.x + 15} y={p.y + 31}>{p.n}</text>
+        </g>
+      ))
+    }
+
+  <!-- Recorder -->
+  <g class="device">
+    <rect x={device.x} y={device.y} width="96" height="84" rx="24"></rect>
+    <circle class="led" cx={device.x + 74} cy={device.y + 20} r="7"></circle>
+    <rect class="slot" x={device.x + 18} y={device.y + 48} width="60" height="10" rx="5"></rect>
+  </g>
+  </g>
+
+  <!-- Four-channel EMG readout -->
+  <g class="readout">
+    <rect class="screen" x="352" y="300" width="186" height="190" rx="22"></rect>
+    <g clip-path="url(#readout-clip)">
+      {
+        channels.map((c) => (
+          <g transform={`translate(352 ${336 + c.i * 42})`}>
+            <g class:list={['amp', `amp${c.i}`]}>
+              <polyline class:list={['wave', `w${c.i}`]} points={c.points} />
+            </g>
+          </g>
+        ))
+      }
+    </g>
+    {channels.map((c) => <text class="ch" x="362" y={322 + c.i * 42}>{`CH${c.i + 1}`}</text>)}
+  </g>
+</svg>
+
+<style>
+  .emg-arm {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    font-family: var(--sans);
+  }
+
+  .skin {
+    fill: var(--white);
+  }
+
+  .cuff {
+    fill: var(--ink);
+  }
+
+  .muscle {
+    fill: none;
+    stroke: #f1eee8;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .crease {
+    fill: none;
+    stroke: #e6e1d6;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .sway {
+    transform-origin: 200px -40px;
+    animation: sway 8s ease-in-out infinite;
+  }
+
+  .finger {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+
+  .f-thumb {
+    transform-origin: 50% 10%;
+    animation: thumb 8s var(--ease) infinite;
+  }
+
+  .f-index {
+    animation: curl-but-point 8s var(--ease) infinite;
+  }
+
+  .f-middle,
+  .f-ring,
+  .f-little {
+    animation: curl 8s var(--ease) infinite;
+  }
+
+  .f-ring {
+    animation-delay: 0.05s;
+  }
+
+  .f-little {
+    animation-delay: 0.1s;
+  }
+
+  .lead {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0.8;
+  }
+
+  .pulse {
+    fill: none;
+    stroke: var(--teal-soft);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 0.06 0.94;
+    stroke-dashoffset: 1;
+    animation: flow 1.6s linear infinite;
+  }
+
+  .p1 {
+    animation-delay: -0.4s;
+  }
+
+  .p2 {
+    animation-delay: -0.8s;
+  }
+
+  .p3 {
+    animation-delay: -1.2s;
+  }
+
+  .pad rect {
+    fill: var(--teal);
+  }
+
+  .pad text {
+    fill: var(--white);
+    font-size: 20px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .pad {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pad 8s ease-in-out infinite;
+  }
+
+  .pad2 {
+    animation-delay: 0.08s;
+  }
+
+  .pad3 {
+    animation-delay: 0.16s;
+  }
+
+  .pad4 {
+    animation-delay: 0.24s;
+  }
+
+  .device > rect:first-child {
+    fill: var(--ink);
+  }
+
+  .slot {
+    fill: #24383c;
+  }
+
+  .led {
+    fill: var(--yellow);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+
+  .screen {
+    fill: var(--ink);
+  }
+
+  .wave {
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    animation: scroll 2.4s linear infinite;
+  }
+
+  .w0 {
+    stroke: var(--teal-soft);
+  }
+
+  .w1 {
+    stroke: var(--coral);
+  }
+
+  .w2 {
+    stroke: var(--yellow);
+  }
+
+  .w3 {
+    stroke: #f4f2ee;
+  }
+
+  .amp {
+    transform: scaleY(0.25);
+  }
+
+  /* Fist lights up every channel; pointing mostly the first two. */
+  .amp0,
+  .amp1 {
+    animation: amp-point 8s var(--ease) infinite;
+  }
+
+  .amp2,
+  .amp3 {
+    animation: amp-fist 8s var(--ease) infinite;
+  }
+
+  .ch {
+    fill: #9fb0b2;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  /* Timeline (8s): open 0–20%, fist 25–45%, open 50%, point 58–80%, open 88–100% */
+  @keyframes curl {
+    0%,
+    20%,
+    50%,
+    54%,
+    88%,
+    100% {
+      transform: scaleY(1);
+    }
+    27%,
+    45%,
+    60%,
+    80% {
+      transform: scaleY(0.34);
+    }
+  }
+
+  @keyframes curl-but-point {
+    0%,
+    20%,
+    50%,
+    100% {
+      transform: scaleY(1);
+    }
+    27%,
+    45% {
+      transform: scaleY(0.34);
+    }
+  }
+
+  @keyframes thumb {
+    0%,
+    20%,
+    50%,
+    54%,
+    88%,
+    100% {
+      transform: rotate(0deg);
+    }
+    27%,
+    45%,
+    60%,
+    80% {
+      transform: rotate(-38deg) translate(8px, -6px);
+    }
+  }
+
+  @keyframes amp-fist {
+    0%,
+    20%,
+    50%,
+    100% {
+      transform: scaleY(0.25);
+    }
+    27%,
+    45% {
+      transform: scaleY(1.35);
+    }
+    60%,
+    80% {
+      transform: scaleY(0.45);
+    }
+  }
+
+  @keyframes amp-point {
+    0%,
+    20%,
+    50%,
+    100% {
+      transform: scaleY(0.25);
+    }
+    27%,
+    45% {
+      transform: scaleY(1.3);
+    }
+    60%,
+    80% {
+      transform: scaleY(1.05);
+    }
+  }
+
+  @keyframes pad {
+    0%,
+    20%,
+    50%,
+    100% {
+      transform: scale(1);
+    }
+    30%,
+    42%,
+    64%,
+    76% {
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(1.6deg);
+    }
+    50% {
+      transform: rotate(-1.6deg);
+    }
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes scroll {
+    to {
+      transform: translateX(-200px);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+</style>
