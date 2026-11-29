@@ -1,0 +1,48 @@
+---
+// A heading made of coloured pills, one row per line. Each part is a pill
+// with a tone, or a coloured dot. Pills grow in one after another when the
+// heading scrolls into view.
+type Tone = 'teal' | 'ink' | 'white' | 'coral' | 'yellow' | 'stone' | 'sand' | 'plain';
+export type Part = { text: string; tone: Tone } | { dot: Exclude<Tone, 'plain'> };
+
+interface Props {
+  lines: Part[][];
+  as?: 'h1' | 'h2' | 'h3';
+  id?: string;
+  class?: string;
+  center?: boolean;
+}
+
+const { lines, as: Tag = 'h2', id, class: className, center = false } = Astro.props;
+let n = 0;
+const delay = () => `d${Math.min(++n, 12)}`;
+---
+
+<Tag id={id} class:list={['pills', className, { center }]} data-reveal>
+  {
+    lines.map((line) => (
+      <span class="line">
+        {line.map((part) =>
+          'dot' in part ? (
+            <span class:list={['dot', `on-${part.dot}`, delay()]} aria-hidden="true" />
+          ) : (
+            <span class:list={['pill', part.tone === 'plain' ? 'plain' : `on-${part.tone}`, delay()]}>
+              <span class="word">{part.text}</span>
+            </span>
+          ),
+        )}
+      </span>
+    ))
+  }
+</Tag>
+
+<style>
+  .center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .center .line {
+    justify-content: center;
+  }
+</style>

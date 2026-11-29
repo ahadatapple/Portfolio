@@ -1,208 +1,267 @@
 ---
-// Name at the top left, a menu button at the top right. The menu slides in
-// from the right as a native <dialog>, which handles focus and Escape.
-import Icons from './Icons.astro';
+import Wordmark from './Wordmark.astro';
 import { profile } from '../data/site';
-
-interface Props {
-  // overlay: transparent over a dark band; dark: black bar; light: white bar.
-  tone?: 'overlay' | 'dark' | 'light';
-}
-const { tone = 'light' } = Astro.props;
-
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-const links = [
-  { label: 'Home', href: '/' },
-  { label: 'Experience', href: '/experience' },
-  { label: 'Portfolio', href: '/portfolio' },
-  { label: 'Resume', href: '/resume' },
-  { label: 'Contact', href: '/contact' },
-];
-const isActive = (href: string) => (href === '/' ? path === '/' || path === '/index' : path.startsWith(href));
 ---
 
-<header class:list={['site-header', tone]}>
-  <div class="wide bar">
-    <a class="name" href="/">{profile.name}</a>
-    <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="site-menu">
-      <span class="visually-hidden">Open menu</span>
-      <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" focusable="false">
-        <path d="M0 1h26M0 9h26M0 17h26" stroke="currentColor" stroke-width="1.75"></path>
-      </svg>
-    </button>
-  </div>
-</header>
-
-<dialog id="site-menu" class="drawer" aria-label="Menu">
-  <button class="close-button" type="button">
-    <span class="visually-hidden">Close menu</span>
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-      <path d="M2 2l16 16M18 2 2 18" stroke="currentColor" stroke-width="1.75"></path>
-    </svg>
-  </button>
-  <nav aria-label="Primary">
-    <ul class="menu">
-      {
-        links.map((link) => (
-          <li>
-            <a href={link.href} class:list={{ active: isActive(link.href) }} aria-current={isActive(link.href) ? 'page' : undefined}>
-              {link.label}
-            </a>
-          </li>
-        ))
-      }
-      <li><a href={profile.resume}>Résumé: Software</a></li>
-      <li><a href={profile.resumeEE}>Résumé: Hardware</a></li>
+<header class="site-header">
+  <a class="mark" href="/" aria-label={`${profile.name}, home`}>
+    <Wordmark lines={['AR']} label="AR" />
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><button class="pill-button" type="button" data-open="resume-dialog">Résumé</button></li>
+      <li><button class="pill-button" type="button" data-open="contact-dialog">Contact</button></li>
     </ul>
   </nav>
-  <div class="drawer-icons">
-    <Icons />
+</header>
+
+<dialog id="resume-dialog" class="modal" aria-labelledby="resume-dialog-title">
+  <div class="card">
+    <h2 id="resume-dialog-title">Résumé</h2>
+    <p class="muted">Two versions, for software roles and for hardware roles.</p>
+    <ul class="choices">
+      <li>
+        <a href={profile.resume}>
+          <span class="choice-name">Software version</span>
+          <span class="choice-meta">PDF</span>
+        </a>
+      </li>
+      <li>
+        <a href={profile.resumeEE}>
+          <span class="choice-name">Hardware version</span>
+          <span class="choice-meta">PDF</span>
+        </a>
+      </li>
+    </ul>
+    <p class="button-row">
+      <a class="pill-button" href="/resume">Read it online</a>
+    </p>
   </div>
+  <button class="close" type="button" data-close>
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+    Close
+  </button>
 </dialog>
 
-<script is:inline>
-  (() => {
-    const menu = document.getElementById('site-menu');
-    const open = document.querySelector('.menu-button');
-    const close = menu && menu.querySelector('.close-button');
-    if (!menu || !open || !close || typeof menu.showModal !== 'function') return;
-    open.addEventListener('click', () => menu.showModal());
-    close.addEventListener('click', () => menu.close());
-    menu.addEventListener('click', (event) => {
-      if (event.target === menu) menu.close();
+<dialog id="contact-dialog" class="modal" aria-labelledby="contact-dialog-title">
+  <div class="card">
+    <h2 id="contact-dialog-title">Contact me</h2>
+    <dl>
+      <div>
+        <dt>Email</dt>
+        <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
+      </div>
+      <div>
+        <dt>Based in</dt>
+        <dd>{profile.location}</dd>
+      </div>
+      <div>
+        <dt>Elsewhere</dt>
+        <dd>
+          <a href={profile.linkedin}>LinkedIn</a>
+          {profile.github && <> · <a href={profile.github}>GitHub</a></>}
+        </dd>
+      </div>
+    </dl>
+    <p class="button-row">
+      <a class="pill-button" href={`mailto:${profile.email}`}>Send email</a>
+      <button class="pill-button" type="button" data-copy={profile.email}>Copy address</button>
+    </p>
+    <p class="copied muted" role="status"></p>
+  </div>
+  <button class="close" type="button" data-close>
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+    Close
+  </button>
+</dialog>
+
+<script>
+  for (const opener of document.querySelectorAll<HTMLButtonElement>('[data-open]')) {
+    const dialog = document.getElementById(opener.dataset.open!) as HTMLDialogElement | null;
+    if (!dialog) continue;
+    opener.addEventListener('click', () => dialog.showModal());
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target === dialog || target.closest('[data-close]')) dialog.close();
     });
-  })();
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    button.addEventListener('click', async () => {
+      const status = button.closest('.card')?.querySelector('.copied');
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        if (status) status.textContent = 'Copied to your clipboard.';
+      } catch {
+        if (status) status.textContent = button.dataset.copy!;
+      }
+    });
+  }
 </script>
 
 <style>
   .site-header {
-    z-index: 20;
-    color: var(--text);
-    background: var(--bg);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .site-header.light {
-    position: sticky;
-    top: 0;
-  }
-
-  .site-header.overlay {
-    position: absolute;
-    inset: 0 0 auto;
-    background: transparent;
-    border-bottom: 0;
-    color: var(--on-dark);
-  }
-
-  .site-header.dark {
-    position: sticky;
-    top: 0;
-    background: var(--dark);
-    border-bottom-color: #1d1f24;
-    color: var(--on-dark);
-  }
-
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 4rem;
-  }
-
-  .name {
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    text-decoration: none;
-  }
-
-  .name:hover {
-    color: inherit;
-    opacity: 0.75;
-  }
-
-  .menu-button,
-  .close-button {
-    display: inline-grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-right: -0.5rem;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-  }
-
-  .drawer {
     position: fixed;
-    inset: 0 0 0 auto;
-    width: min(22rem, 86vw);
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-    padding: var(--space-5) var(--space-6);
-    border: 0;
-    background: var(--bg);
-    color: var(--text);
-    box-shadow: -12px 0 40px rgb(0 0 0 / 0.12);
-  }
-
-  .drawer[open] {
+    inset: 0 0 auto;
+    z-index: 50;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: var(--edge);
+    pointer-events: none;
   }
 
-  .drawer::backdrop {
-    background: rgb(0 0 0 / 0.35);
+  .site-header > * {
+    pointer-events: auto;
   }
 
-  .close-button {
-    position: absolute;
-    top: var(--space-4);
-    right: var(--space-5);
+  .mark {
+    display: block;
+    width: clamp(3.75rem, 6vw, 5rem);
+    color: var(--ink);
+    transition: transform 0.5s var(--ease);
   }
 
-  .menu {
+  .mark:hover {
+    color: var(--teal);
+    transform: rotate(-4deg) scale(1.04);
+  }
+
+  nav ul {
+    display: flex;
+    gap: 0.5rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .menu li + li {
-    margin-top: var(--space-4);
+  .modal {
+    width: min(30rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    overflow: visible;
   }
 
-  .menu a {
-    font-size: 1.125rem;
-    font-weight: 500;
-    text-decoration: none;
+  .modal::backdrop {
+    background: rgb(52 72 76 / 0.55);
+    backdrop-filter: blur(8px);
   }
 
-  .menu a.active {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
+  .modal[open] .card {
+    animation: pop 0.6s var(--ease);
   }
 
-  .drawer-icons {
-    margin-top: var(--space-6);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--rule);
+  .modal[open]::backdrop {
+    animation: fade 0.4s ease;
+  }
+
+  .card {
+    padding: clamp(2rem, 6vw, 4.5rem);
+    border-radius: clamp(2rem, 6vw, 3.5rem);
+    background: var(--bg);
+  }
+
+  .card h2 {
+    font-size: clamp(2.2rem, 1.8rem + 2vw, 3rem);
+    letter-spacing: -0.04em;
+  }
+
+  .card > * + * {
+    margin-top: 1.5rem;
+  }
+
+  dl > div + div {
+    margin-top: 1.25rem;
+  }
+
+  dt {
     color: var(--muted);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .drawer[open] {
-      animation: slide-in 0.22s ease-out;
-    }
+  dd {
+    font-size: 1.125rem;
+  }
 
-    @keyframes slide-in {
-      from {
-        transform: translateX(100%);
-      }
+  .choices {
+    list-style: none;
+    padding: 0;
+  }
+
+  .choices li + li {
+    margin-top: 0.5rem;
+  }
+
+  .choices a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-radius: 999px;
+    background: var(--white);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      transform 0.4s var(--ease);
+  }
+
+  .choices a:hover {
+    background: var(--ink);
+    color: var(--white);
+    transform: translateX(4px);
+  }
+
+  .choice-meta {
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--sand);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .copied:empty {
+    display: none;
+  }
+
+  .close {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.5rem auto 0;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--white);
+    font: inherit;
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem) scale(0.94);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .site-header .pill-button {
+      font-size: 1.0625rem;
     }
   }
 </style>

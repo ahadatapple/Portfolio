@@ -1,28 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
+import Pills from '../components/Pills.astro';
 import { profile } from '../data/site';
 ---
 
-<Base title={`Page not found · ${profile.name}`} description="This page does not exist." headerTone="overlay">
-  <section class="band">
-    <div class="wide"><h1>Page not found</h1></div>
-  </section>
+<Base title={`Page not found · ${profile.name}`} description="This page does not exist.">
   <section class="column missing">
-    <p>The link may be old, or the address may have a typo.</p>
-    <ul class="arrow-list">
-      <li><a href="/">Home</a></li>
-      <li><a href="/portfolio">Portfolio</a></li>
-      <li><a href="/resume">Resume</a></li>
-    </ul>
+    <Pills as="h1" lines={[[{ text: 'This page', tone: 'coral' }], [{ dot: 'teal' }, { text: 'isn’t here', tone: 'white' }]]} />
+    <p class="lead">The link may be old, or the address may have a typo.</p>
+    <p class="button-row">
+      <a class="pill-button" href="/">Home</a>
+      <a class="pill-button dark" href="/resume">Résumé</a>
+    </p>
   </section>
 </Base>
 
 <style>
   .missing {
-    padding-block: var(--space-8) var(--space-9);
+    min-height: 80svh;
+    padding-block: clamp(8rem, 18vh, 11rem) var(--space-9);
   }
 
-  .missing .arrow-list {
-    margin-top: var(--space-5);
+  .missing > * + * {
+    margin-top: var(--space-6);
   }
 </style>

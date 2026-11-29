@@ -1,251 +1,1191 @@
 ---
 import Base from '../layouts/Base.astro';
-import { profile, glance, mission, whatIDo } from '../data/site';
+import Wordmark from '../components/Wordmark.astro';
+import DotField from '../components/DotField.astro';
+import Pills from '../components/Pills.astro';
+import Scene from '../components/Scene.astro';
+import { profile, experience, education, recognition } from '../data/site';
 
-const [firstName, ...rest] = profile.name.split(' ');
-const lastName = rest.join(' ');
-
-const person = {
+const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
-  jobTitle: 'Electrical and Computer Engineering student',
   email: `mailto:${profile.email}`,
-  ...(Astro.site && { url: Astro.site.href }),
+  jobTitle: 'Electrical and Computer Engineering student',
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Rice University' },
-  sameAs: [profile.linkedin, ...(profile.github ? [profile.github] : [])],
+  sameAs: [profile.linkedin, profile.github].filter(Boolean),
 };
+
+const highlights = [
+  { big: '95%+', text: 'accuracy from each of three classifiers on held-out gesture recordings, in preliminary results', where: 'Yamagami Lab', tone: 'teal' },
+  { big: '20 / 20', text: 'wins against the hardest course bot after fixing my Gomoku engine’s opening, up from 14', where: 'Rice Emerging Scholars Program', tone: 'coral' },
+  { big: '20 bugs', text: 'found across 7 modules of a health startup’s production app, with 2 fixes shipped', where: 'AscentUP', tone: 'yellow' },
+  { big: 'Summer 2027', text: 'incoming intern at Amazon, as an Amazon Future Engineer Scholar', where: 'Amazon', tone: 'ink' },
+];
+
+const work = [
+  {
+    scene: 'signals' as const,
+    title: 'Gesture recognition for accessible XR',
+    where: 'Research · Yamagami Lab, Rice',
+    body: 'Recognising hand gestures from video, so people with motor disabilities can use XR without a standard controller. Three classifiers, each above 95% on held-out recordings in preliminary results.',
+    href: '/projects/gesture-recognition',
+  },
+  {
+    scene: 'gomoku' as const,
+    title: 'Gomoku AI engine',
+    where: 'Rice Emerging Scholars Program',
+    body: 'A Python engine with a hand-written evaluation. Playtesting exposed a weak opening; fixing it took the engine from 14 to 20 wins out of 20 against the hardest bot.',
+    href: '/projects/gomoku',
+  },
+  {
+    scene: 'qa' as const,
+    title: 'Production QA',
+    where: 'Software Engineering Intern · AscentUP',
+    body: 'QA across 7 modules of a health startup’s Next.js and Supabase app, checked against a 41-table database. 20 bugs found, 6 environment blockers fixed, 2 fixes shipped.',
+    href: '/projects/ascentup',
+  },
+  {
+    scene: 'network' as const,
+    title: 'ECODASH',
+    where: 'Klein Hacks · 3rd place, Group Innovation',
+    body: 'A marketplace matching unwanted items with neighbors, haulers and recyclers, built in Next.js and Supabase within the hackathon.',
+    href: undefined,
+  },
+];
+
+const roles = experience.map((role) => ({ ...role, dates: role.dates || 'Now' }));
+const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tree search', 'TypeScript', 'Next.js', 'React', 'SQL', 'Supabase', 'Docker', 'Git', 'Figma'];
 ---
 
-<Base jsonLd={person} headerTone="overlay">
-  <section class="hero" aria-labelledby="hero-name">
-    <div class="wide hero-inner">
-      <h1 id="hero-name">{firstName}<br />{lastName}</h1>
-      <p class="hero-line">{profile.hero}</p>
+<Base jsonLd={jsonLd}>
+  <!-- Hero: the name draws itself in, then shapes rise as you scroll. -->
+  <section class="hero" data-sticky aria-labelledby="hero-title">
+    <div class="stage" data-live>
+      <div class="field"><DotField /></div>
+      <h1 id="hero-title" class="name">
+        <Wordmark lines={['AHAD', 'RAHMAN']} align={[0, 1]} draw label={profile.name} />
+      </h1>
+      <div class="shapes" aria-hidden="true">
+        <span class="shape s-circle"><span></span></span>
+        <span class="shape s-arch"><span></span></span>
+        <span class="shape s-small"><span></span></span>
+      </div>
+      <p class="scroll-hint" aria-hidden="true"><span></span></p>
     </div>
   </section>
 
-  <section class="wide mission" aria-labelledby="mission-title">
-    <div class="mission-text">
-      <h2 id="mission-title">{mission.heading[0]}<br />{mission.heading[1]}</h2>
-      {mission.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-      <p class="actions">
-        <a class="button" href="/contact">Get in Touch</a>
-        <a class="button button-solid" href={profile.resume}>Résumé: Software</a>
-        <a class="button button-solid" href={profile.resumeEE}>Résumé: Hardware</a>
+  <!-- Statement -->
+  <section class="statement wide" aria-labelledby="statement-title">
+    <Pills
+      id="statement-title"
+      class="statement-pills"
+      lines={[
+        [{ text: 'Ahad Rahman', tone: 'teal' }, { text: 'builds', tone: 'plain' }],
+        [{ text: 'software', tone: 'white' }, { text: 'and', tone: 'plain' }, { text: 'machine learning', tone: 'coral' }],
+        [{ text: 'and tests it until the numbers hold.', tone: 'plain' }],
+      ]}
+    />
+    <div class="statement-body" data-reveal>
+      <p class="lead">
+        <strong>I’m a first-year</strong> Electrical and Computer Engineering student at Rice University, working between software and machine learning.
+        I’m a backend co-founder at Alfred, a researcher in the Yamagami Lab, and an incoming Amazon intern for Summer 2027.
+      </p>
+      <p class="lead">
+        In the lab I’m building gesture recognition from video, so that people with motor disabilities can use XR without a standard controller.
       </p>
     </div>
-    <figure class="facts">
-      <dl>
-        {
-          glance.map((item) => (
-            <div>
-              <dt>{item.label}</dt>
-              <dd>
-                <strong>{item.value}</strong>
-                <span>{item.detail}</span>
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-      <figcaption>At a glance.</figcaption>
+  </section>
+
+  <!-- Highlights carousel -->
+  <section class="band" aria-label="Highlights" data-carousel>
+    <ul class="track" data-track>
+      {
+        highlights.map((h, i) => (
+          <li class:list={['slide', `tone-${h.tone}`]} aria-roledescription="slide" aria-label={`${i + 1} of ${highlights.length}`}>
+            <span class="blob b1" aria-hidden="true" />
+            <span class="blob b2" aria-hidden="true" />
+            <p class="big">{h.big}</p>
+            <p class="what">{h.text}</p>
+            <p class="where">{h.where}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <ol class="marks">
+      {
+        highlights.map((_, i) => (
+          <li>
+            <button type="button" data-slide aria-label={`Show slide ${i + 1}`}>
+              <span />
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- Alfred -->
+  <section class="split wide" aria-labelledby="alfred-title">
+    <div class="split-text">
+      <Pills
+        id="alfred-title"
+        lines={[
+          [{ text: 'Co-founding', tone: 'ink' }],
+          [{ dot: 'yellow' }, { text: 'Alfred', tone: 'coral' }],
+        ]}
+      />
+      <div data-reveal>
+        <p class="lead">
+          <strong>Alfred is an assistant</strong> that lives in the Mac’s notch, keeps up with email, calendar and the work on screen, and has the work ready
+          before you ask.
+        </p>
+        <p class="lead">
+          I work mainly on the backend: building and managing the API flows between the app and the services it relies on, so requests, responses and
+          errors are handled reliably. I test it on real, varied use rather than our demo cases, and turn what breaks into fixes and design changes.
+        </p>
+        <p class="button-row more">
+          <a class="pill-button" href="https://www.meetalfred.app">meetalfred.app</a>
+        </p>
+      </div>
+    </div>
+    <figure class="notch-figure" data-reveal data-live aria-label="Illustration: email, calendar and on-screen work flowing into the notch">
+      <span class="pulse" aria-hidden="true"></span>
+      <div class="notch"></div>
+      <span class="feed f1">Email</span>
+      <span class="feed f2">Calendar</span>
+      <span class="feed f3">On screen</span>
+      <span class="ready">Ready before you ask</span>
     </figure>
   </section>
 
-  <section class="what" aria-labelledby="what-title">
-    <div class="wide">
-      <h2 id="what-title">What I Do</h2>
-    </div>
-    <div class="wide">
-      <ol class="grid">
+  <!-- Pinned work section -->
+  <section class="work" id="work" data-steps data-live aria-labelledby="work-title">
+    <div class="work-stage">
+      <Pills
+        id="work-title"
+        class="work-pills"
+        lines={[
+          [{ text: 'What I’ve', tone: 'teal' }],
+          [{ dot: 'white' }, { text: 'built', tone: 'white' }],
+        ]}
+      />
+      <div class="scenes">
         {
-          whatIDo.map((item, i) => (
+          work.map((w) => (
+            <div class="scene-slot" data-step>
+              <Scene kind={w.scene} />
+              <article class="work-card">
+                <p class="work-where">{w.where}</p>
+                <h3>{w.title}</h3>
+                <p>{w.body}</p>
+                {w.href && (
+                  <p>
+                    <a class="pill-button" href={w.href}>
+                      Read the case study
+                    </a>
+                  </p>
+                )}
+              </article>
+            </div>
+          ))
+        }
+      </div>
+      <ol class="step-marks" aria-label="Projects">
+        {
+          work.map((w) => (
             <li>
-              <span class="n">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
+              <button type="button" data-step-mark aria-label={w.title}>
+                <span />
+              </button>
             </li>
           ))
         }
       </ol>
     </div>
   </section>
+
+  <!-- Experience -->
+  <section class="experience wide" id="experience" aria-labelledby="experience-title">
+    <Pills
+      id="experience-title"
+      lines={[
+        [{ dot: 'coral' }, { text: 'Where I’ve', tone: 'coral' }],
+        [{ text: 'worked', tone: 'ink' }],
+      ]}
+    />
+    <ol class="roles">
+      {
+        roles.map((role, i) => (
+          <li class:list={['role', `r${(i % 3) + 1}`]} data-reveal>
+            <div class="role-head">
+              <p class="role-org">{role.org}</p>
+              <h3>{role.title}</h3>
+            </div>
+            <p class="role-body">{role.body || 'Joining Amazon as an intern in Summer 2027.'}</p>
+            <p class="role-dates">{role.dates}</p>
+          </li>
+        ))
+      }
+      <li class="role r1" data-reveal>
+        <div class="role-head">
+          <p class="role-org">{education.school}</p>
+          <h3>{education.degree}</h3>
+        </div>
+        <p class="role-body">{education.coursework}</p>
+        <p class="role-dates">{education.dates.replace('Expected ', 'Exp. ')}</p>
+      </li>
+    </ol>
+    <div class="recognition" data-reveal>
+      <h3>Recognition</h3>
+      <ul class="tags">
+        {recognition.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Measure -->
+  <section class="measure wide" aria-labelledby="measure-title">
+    <Pills
+      id="measure-title"
+      center
+      lines={[
+        [{ text: 'Build it,', tone: 'yellow' }, { text: 'then', tone: 'plain' }],
+        [{ text: 'measure', tone: 'plain' }, { text: 'every claim', tone: 'stone' }],
+      ]}
+    />
+    <div class="measure-card" data-reveal>
+      <h3>I build the thing, build a way to measure it, and report what the measurement says, including where it falls short.</h3>
+      <div>
+        <p class="lead">
+          <strong>Rice University,</strong> B.S. Electrical and Computer Engineering, expected May 2030. Gates Scholar and Amazon Future Engineer Scholar.
+        </p>
+        <ul class="tags tools">
+          {tools.map((tool) => <li>{tool}</li>)}
+        </ul>
+        <p class="button-row">
+          <a class="pill-button" href={profile.resume}>Résumé: Software</a>
+          <a class="pill-button" href={profile.resumeEE}>Résumé: Hardware</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="closing" id="contact" data-scroll data-live aria-labelledby="closing-title">
+    <div class="field"><DotField seed={19} clusters={[{ x: 0.2, y: 0.4, r: 7 }, { x: 0.5, y: 0.55, r: 6 }, { x: 0.86, y: 0.3, r: 6 }]} /></div>
+    <span class="tall t-left" aria-hidden="true"></span>
+    <span class="tall t-right" aria-hidden="true"></span>
+    <h2 id="closing-title" class="visually-hidden">Get in touch</h2>
+    <button class="say-hi" type="button" data-open="contact-dialog">Say hi</button>
+  </section>
 </Base>
 
 <style>
-  /* Dark full-width hero, name at the bottom left. */
+  /* Hero */
   .hero {
-    display: flex;
-    align-items: flex-end;
-    min-height: min(80vh, 46rem);
-    padding-block: 7rem var(--space-8);
-    background: var(--dark) url('/hero.svg') center / cover no-repeat;
-    color: var(--on-dark);
+    height: 190svh;
   }
 
-  .hero-inner {
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .field {
+    position: absolute;
+    inset: 8% 0 0;
+    opacity: 0;
+    animation: fade-in 1.6s ease 0.6s forwards;
+    transform: translateY(calc(var(--p, 0) * -18vh));
+  }
+
+  .name {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: clamp(7rem, 22vh, 14rem);
+    max-width: 92rem;
+    margin: 0 auto;
+    color: var(--ink);
+    transform: translateY(calc(var(--p, 0) * -40vh));
+    opacity: calc(1 - var(--p, 0) * 1.6);
+  }
+
+  .shapes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .shape {
+    position: absolute;
+    bottom: 0;
+    transform: translateY(calc(var(--start) - var(--p, 0) * var(--travel))) scale(calc(1 + var(--p, 0) * var(--grow)));
+    transform-origin: 50% 100%;
+  }
+
+  .shape > span {
+    display: block;
     width: 100%;
+    height: 100%;
+    background: var(--white);
+    animation: shape-in 1.4s var(--ease) both;
   }
 
-  .hero h1 {
-    font-size: clamp(3.4rem, 1.4rem + 9vw, 8.5rem);
+  .s-circle {
+    --start: 82%;
+    --travel: 118%;
+    --grow: 0.3;
+    left: 4%;
+    width: clamp(9rem, 26vw, 25rem);
+    aspect-ratio: 1;
   }
 
-  .hero-line {
-    max-width: 36rem;
-    margin-top: var(--space-5);
-    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
-    line-height: 1.55;
-    color: var(--on-dark);
+  .s-circle > span {
+    border-radius: 50%;
+    animation-delay: 0.9s;
   }
 
-  /* Two columns: introduction on the left, facts panel on the right. */
-  .mission {
+  .s-arch {
+    --start: 88%;
+    --travel: 140%;
+    --grow: 0.2;
+    left: 36%;
+    width: clamp(8rem, 24vw, 24rem);
+    height: clamp(22rem, 66vw, 60rem);
+  }
+
+  .s-arch > span {
+    border-radius: 999px 999px 0 0;
+    animation-delay: 1.05s;
+  }
+
+  .s-small {
+    --start: 86%;
+    --travel: 160%;
+    --grow: 0.45;
+    right: 6%;
+    width: clamp(7rem, 20vw, 20rem);
+    aspect-ratio: 1;
+  }
+
+  .s-small > span {
+    border-radius: 50%;
+    animation-delay: 1.2s;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    width: 1.75rem;
+    height: 2.75rem;
+    margin-left: -0.875rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    opacity: calc(1 - var(--p, 0) * 6);
+  }
+
+  .scroll-hint span {
+    position: absolute;
+    left: 50%;
+    top: 0.5rem;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-left: -0.1875rem;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .live .scroll-hint span {
+    animation: hint 1.8s ease-in-out infinite;
+  }
+
+  /* Statement */
+  .statement {
+    position: relative;
+    z-index: 1;
+    margin-top: -40svh;
+    padding-block: var(--space-7) var(--space-9);
+  }
+
+  .statement :global(.statement-pills) {
+    max-width: 70rem;
+    margin-left: clamp(0rem, 12vw, 12rem);
+    font-size: clamp(2.2rem, 1rem + 4.6vw, 5.4rem);
+    letter-spacing: -0.04em;
+  }
+
+  .statement-body {
+    max-width: 34rem;
+    margin: var(--space-7) 0 0 clamp(0rem, 12vw, 12rem);
+  }
+
+  /* Highlights band */
+  .band {
+    padding-block: var(--space-8) var(--space-6);
+    background: var(--sand);
+  }
+
+  .track {
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    margin: 0;
+    padding: 0 9vw;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slide {
+    position: relative;
+    flex: 0 0 min(82vw, 68rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(22rem, 52vh, 34rem);
+    padding: clamp(1.75rem, 5vw, 4rem);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    overflow: hidden;
+    scroll-snap-align: center;
+    isolation: isolate;
+  }
+
+  .big {
+    font-size: clamp(3.5rem, 2rem + 7vw, 9rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+
+  .what {
+    max-width: 34rem;
+    margin-top: 1rem;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+    line-height: 1.35;
+  }
+
+  .where {
+    align-self: flex-start;
+    margin-top: 1.25rem;
+    padding: 0.2rem 0.8rem 0.25rem;
+    border-radius: 999px;
+    background: var(--white);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .blob {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+
+  .b1 {
+    top: -12%;
+    right: -6%;
+    width: 46%;
+    aspect-ratio: 1;
+  }
+
+  .b2 {
+    top: 18%;
+    right: 30%;
+    width: 14%;
+    aspect-ratio: 1;
+    animation-duration: 9s;
+    animation-direction: alternate-reverse;
+  }
+
+  .tone-teal .b1 {
+    background: var(--teal);
+  }
+
+  .tone-teal .b2,
+  .tone-ink .b2 {
+    background: var(--yellow);
+  }
+
+  .tone-coral .b1 {
+    background: var(--coral);
+  }
+
+  .tone-coral .b2,
+  .tone-yellow .b2 {
+    background: var(--teal);
+  }
+
+  .tone-yellow .b1 {
+    background: var(--yellow);
+  }
+
+  .tone-ink .b1 {
+    background: var(--ink);
+  }
+
+  .marks,
+  .step-marks {
+    display: flex;
+    justify-content: center;
+    gap: 0.1rem;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .marks button,
+  .step-marks button {
     display: grid;
-    gap: var(--space-8);
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .marks button span,
+  .step-marks button span {
+    position: relative;
+    display: block;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 999px;
+    background: var(--teal);
+    overflow: hidden;
+    transition: width 0.6s var(--ease);
+  }
+
+  .marks button.is-active span {
+    width: 5.5rem;
+    background: color-mix(in srgb, var(--teal) 35%, var(--paper));
+  }
+
+  .marks button span::after,
+  .step-marks button span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--teal);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .marks button.is-active span::after {
+    transform: scaleX(1);
+  }
+
+  .marks button.is-running span::after {
+    animation: fill 5.2s linear forwards;
+  }
+
+  .marks button:disabled {
+    cursor: default;
+  }
+
+  /* Split (Alfred) */
+  .split {
+    display: grid;
+    gap: var(--space-7);
     align-items: center;
     padding-block: var(--space-9);
   }
 
-  .mission-text > * + * {
-    margin-top: var(--space-4);
+  .split-text > * + * {
+    margin-top: var(--space-6);
   }
 
-  .mission-text h2 {
-    margin-bottom: var(--space-5);
-  }
-
-  .mission-text p {
+  .split-text [data-reveal] {
     max-width: 34rem;
-    font-size: 1rem;
-    line-height: 1.7;
   }
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    padding-top: var(--space-3);
+  .more {
+    margin-top: var(--space-5);
   }
 
-  .facts {
-    margin: 0;
+  .notch-figure {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius-lg);
+    background: var(--sand);
+    overflow: hidden;
   }
 
-  .facts dl {
-    margin: 0;
-    padding: var(--space-6);
-    background: var(--dark) url('/hero.svg') 70% 35% / 260% no-repeat;
-    color: var(--on-dark);
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 38%;
+    height: 13%;
+    transform: translateX(-50%);
+    border-radius: 0 0 2rem 2rem;
+    background: var(--ink);
   }
 
-  .facts dl > div {
-    padding-block: var(--space-4);
+  .pulse {
+    position: absolute;
+    top: 0;
+    left: 31%;
+    width: 38%;
+    height: 13%;
+    border-radius: 0 0 2rem 2rem;
+    background: var(--teal);
+    opacity: 0;
+    transform-origin: 50% 0;
   }
 
-  .facts dl > div + div {
-    border-top: 1px solid #23262d;
+  .live .pulse {
+    animation: pulse 2.4s ease-out infinite;
   }
 
-  .facts dt {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent-bright);
-  }
-
-  .facts dd {
-    display: grid;
-    gap: 0.1rem;
-    margin: var(--space-1) 0 0;
-  }
-
-  .facts strong {
-    font-size: 1.25rem;
-    letter-spacing: -0.01em;
-  }
-
-  .facts span {
-    font-size: 0.9375rem;
-    color: var(--on-dark-muted);
-  }
-
-  .facts figcaption {
-    margin-top: var(--space-2);
-    font-size: 0.8125rem;
-    font-style: italic;
-    color: var(--muted);
-  }
-
-  /* What I Do: numbered cells with thin dividers. */
-  .what {
-    padding-block: var(--space-8) var(--space-9);
-    border-top: 1px solid var(--rule);
-  }
-
-  .what h2 {
-    margin-bottom: var(--space-6);
-  }
-
-  .grid {
-    display: grid;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .grid li {
-    padding: var(--space-6) var(--space-5);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .n {
-    display: block;
-    margin-bottom: var(--space-3);
-    font-size: 0.8125rem;
+  .feed,
+  .ready {
+    position: absolute;
+    padding: 0.45rem 1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--white);
+    font-size: clamp(0.875rem, 0.8rem + 0.4vw, 1.125rem);
     font-weight: 600;
-    color: var(--accent);
+    white-space: nowrap;
   }
 
-  .grid h3 {
-    margin-bottom: var(--space-3);
+  .feed {
+    bottom: 8%;
   }
 
-  .grid p {
+  .live .feed {
+    animation: feed 6s var(--ease) infinite;
+  }
+
+  .f1 {
+    left: 8%;
+  }
+
+  .f2 {
+    left: 38%;
+    animation-delay: 2s;
+  }
+
+  .f3 {
+    right: 8%;
+    animation-delay: 4s;
+  }
+
+  .ready {
+    top: 22%;
+    left: 50%;
+    background: var(--teal);
+    color: var(--white);
+    transform: translateX(-50%);
+    opacity: 0;
+  }
+
+  .live .ready {
+    animation: ready 6s var(--ease) 1.2s infinite;
+  }
+
+  /* Pinned work section */
+  .work {
+    height: 400svh;
+    background: var(--sand);
+  }
+
+  .work-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    padding: clamp(6rem, 14vh, 8rem) var(--edge) var(--edge);
+  }
+
+  .work-stage :global(.work-pills) {
+    position: relative;
+    z-index: 2;
+  }
+
+  .scenes {
+    position: absolute;
+    inset: 0;
+  }
+
+  .scene-slot {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.6s ease,
+      visibility 0s linear 0.6s;
+  }
+
+  .scene-slot.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.6s ease;
+  }
+
+  .scene-slot > :global(.scene) {
+    position: absolute;
+    top: 26%;
+    left: 50%;
+    width: min(50vw, 40rem);
+    height: auto;
+    transform: translateX(-62%) scale(0.96);
+    transition: transform 1s var(--ease);
+  }
+
+  .scene-slot.is-active > :global(.scene) {
+    transform: translateX(-62%);
+  }
+
+  .work-card {
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(var(--edge) + 2.5rem);
+    width: min(26rem, calc(100% - 2 * var(--edge)));
+    padding: 1.75rem 2rem 2rem;
+    border-radius: 1.75rem;
+    background: var(--white);
+    transform: translateY(1.5rem);
+    transition: transform 0.8s var(--ease);
+  }
+
+  .is-active .work-card {
+    transform: none;
+  }
+
+  .work-card > * + * {
+    margin-top: 0.75rem;
+  }
+
+  .work-card h3 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+    font-weight: 600;
+  }
+
+  .work-where {
+    color: var(--muted);
     font-size: 0.9375rem;
-    line-height: 1.65;
+  }
+
+  .work-card .pill-button {
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .step-marks {
+    position: absolute;
+    right: calc(var(--edge) + 2rem);
+    bottom: calc(var(--edge) + 0.5rem);
+    z-index: 3;
+    margin: 0;
+  }
+
+  .step-marks button span {
+    background: var(--paper);
+  }
+
+  .step-marks button.is-done span {
+    background: var(--teal);
+  }
+
+  .step-marks button.is-active span {
+    width: 7rem;
+    background: var(--paper);
+  }
+
+  .step-marks button.is-active span::after {
+    transform: scaleX(var(--step, 0));
+  }
+
+  /* Experience */
+  .experience {
+    padding-block: var(--space-9) var(--space-8);
+  }
+
+  .roles {
+    margin: var(--space-7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .role {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.5rem, 3.5vw, 3rem);
+    border: 1px solid var(--ink);
+    border-radius: 2rem;
+    background: var(--white);
+    transition:
+      background-color 0.3s,
+      transform 0.5s var(--ease);
+  }
+
+  .role + .role {
+    margin-top: 0.75rem;
+  }
+
+  .role:hover {
+    background: var(--paper);
+  }
+
+  .role-org {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .role h3 {
+    margin-top: 0.15rem;
+    font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+    font-weight: 600;
+  }
+
+  .role-body {
     color: var(--muted);
   }
 
-  @media (min-width: 48rem) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
+  .role-dates {
+    justify-self: start;
+    align-self: start;
+    padding: 0.2rem 0.8rem 0.25rem;
+    border-radius: 999px;
+    background: var(--sand);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .recognition {
+    margin-top: var(--space-7);
+  }
+
+  .recognition h3 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  /* Measure */
+  .measure {
+    padding-block: var(--space-9) var(--space-8);
+  }
+
+  .measure-card {
+    display: grid;
+    gap: var(--space-6) var(--space-8);
+    margin-top: var(--space-8);
+    padding: clamp(2rem, 7vw, 7rem);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+  }
+
+  .measure-card h3 {
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .measure-card .tools {
+    margin-top: var(--space-5);
+  }
+
+  .measure-card .button-row {
+    margin-top: var(--space-6);
+  }
+
+  /* Closing */
+  .closing {
+    position: relative;
+    height: clamp(36rem, 100svh, 60rem);
+    overflow: hidden;
+  }
+
+  .closing .field {
+    inset: 0;
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+
+  .tall {
+    position: absolute;
+    bottom: 0;
+    width: clamp(8rem, 24vw, 22rem);
+    height: 85%;
+    border-radius: 999px;
+    background: var(--white);
+    transform: translateY(calc((1 - var(--p, 1)) * 60%));
+  }
+
+  .t-left {
+    left: 12%;
+  }
+
+  .t-right {
+    right: 12%;
+    transform: translateY(calc((1 - var(--p, 1)) * 85%));
+  }
+
+  .say-hi {
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    width: clamp(10rem, 24vw, 21rem);
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--white);
+    font: inherit;
+    font-size: clamp(2.2rem, 1.4rem + 3vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    cursor: pointer;
+    transform: translate(-50%, calc((1 - var(--p, 1)) * 40%)) scale(calc(0.7 + var(--p, 1) * 0.3));
+    transition: background-color 0.3s;
+  }
+
+  .say-hi:hover {
+    background: var(--teal);
+  }
+
+  /* Wider screens */
+  @media (min-width: 60rem) {
+    .split {
+      grid-template-columns: 1fr 1.05fr;
+      gap: var(--space-8);
     }
 
-    .grid li:nth-child(odd) {
-      border-right: 1px solid var(--rule);
+    .role {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+      align-items: start;
+    }
+
+    .measure-card {
+      grid-template-columns: 1fr 1fr;
     }
   }
 
-  @media (min-width: 64rem) {
-    .mission {
-      grid-template-columns: 1.1fr 1fr;
-      gap: var(--space-9);
+  /* Phones */
+  @media (max-width: 47.99rem) {
+    .hero {
+      height: 160svh;
     }
 
-    .grid {
-      grid-template-columns: repeat(3, 1fr);
+    .name {
+      top: 7.5rem;
     }
 
-    .grid li:nth-child(odd) {
-      border-right: 0;
+    .s-arch {
+      left: 30%;
     }
 
-    .grid li:not(:nth-child(3n)) {
-      border-right: 1px solid var(--rule);
+    .statement {
+      margin-top: -45svh;
+    }
+
+    .track {
+      padding-inline: var(--edge);
+    }
+
+    .scene-slot > :global(.scene) {
+      top: calc(clamp(6rem, 14vh, 8rem) + 8.5rem);
+      left: var(--edge);
+      width: calc(100% - 2 * var(--edge));
+      transform: none;
+    }
+
+    .scene-slot.is-active > :global(.scene) {
+      transform: none;
+    }
+
+    .work-card {
+      left: var(--edge);
+      right: var(--edge);
+      bottom: calc(var(--edge) + 2.25rem);
+      width: auto;
+      padding: 1.25rem 1.4rem 1.4rem;
+    }
+
+    .work-card p:not(.work-where) {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .step-marks {
+      left: 0;
+      right: 0;
+      bottom: var(--edge);
+    }
+
+    .t-left {
+      left: 4%;
+    }
+
+    .t-right {
+      right: 4%;
+    }
+  }
+
+  @keyframes fade-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes shape-in {
+    from {
+      transform: translateY(60%);
+    }
+  }
+
+  @keyframes hint {
+    0% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  @keyframes drift {
+    to {
+      transform: translate(-6%, 8%) scale(1.08);
+    }
+  }
+
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes pulse {
+    0% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.35, 1.9);
+    }
+  }
+
+  @keyframes feed {
+    0% {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    12% {
+      opacity: 1;
+      transform: none;
+    }
+    45% {
+      opacity: 1;
+      transform: translateY(-9rem) scale(0.9);
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: translateY(-14rem) scale(0.5);
+    }
+  }
+
+  @keyframes ready {
+    0%,
+    45% {
+      opacity: 0;
+      transform: translate(-50%, -1rem) scale(0.8);
+    }
+    55%,
+    85% {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 0.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero {
+      height: auto;
+    }
+
+    .stage {
+      position: relative;
+    }
+
+    .statement {
+      margin-top: 0;
+    }
+
+    .work {
+      height: auto;
+    }
+
+    .work-stage {
+      position: relative;
+      height: auto;
+    }
+
+    .scenes {
+      position: static;
+    }
+
+    .scene-slot,
+    .scene-slot.is-active {
+      position: relative;
+      opacity: 1;
+      visibility: visible;
+      display: grid;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .scene-slot > :global(.scene),
+    .scene-slot.is-active > :global(.scene) {
+      position: static;
+      width: 100%;
+      max-width: 40rem;
+      transform: none;
+    }
+
+    .work-card {
+      position: static;
+      width: auto;
+      transform: none;
+    }
+
+    .step-marks {
+      display: none;
+    }
+
+    .feed,
+    .ready {
+      opacity: 1;
     }
   }
 </style>

@@ -1,7 +1,7 @@
 ---
-import '@fontsource-variable/space-grotesk/wght.css';
+import '@fontsource-variable/outfit/wght.css';
 import '../styles/global.css';
-import fontLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import fontLatin from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { meta, profile } from '../data/site';
@@ -14,8 +14,6 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   jsonLd?: Record<string, unknown>;
-  headerTone?: 'overlay' | 'dark' | 'light';
-  darkFooter?: boolean;
   bodyClass?: string;
 }
 
@@ -26,8 +24,6 @@ const {
   ogImage = '/og/home.png',
   ogImageAlt = `${profile.name}: ${profile.hero}`,
   jsonLd,
-  headerTone = 'light',
-  darkFooter = false,
   bodyClass,
 } = Astro.props;
 
@@ -41,6 +37,7 @@ const image = abs(ogImage);
 <!doctype html>
 <html lang="en">
   <head>
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
@@ -51,7 +48,7 @@ const image = abs(ogImage);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#e7e4df" />
 
     <!-- Open Graph: LinkedIn, Slack, Discord, iMessage, Facebook -->
     <meta property="og:type" content={type} />
@@ -79,10 +76,13 @@ const image = abs(ogImage);
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header tone={headerTone} />
+    <Header />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer dark={darkFooter} />
+    <Footer />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

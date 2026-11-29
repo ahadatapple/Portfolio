@@ -2,7 +2,7 @@
 
 Personal site.
 
-**Every page scores 100 on Lighthouse** for performance, accessibility, best practices and SEO, on mobile and desktop, with essentially zero layout shift (under 0.001). Pages load one self-hosted font, Space Grotesk, preloaded so text does not jump.
+**Every page scores 100 on Lighthouse** for performance, accessibility, best practices and SEO, on mobile and desktop, with essentially zero layout shift (under 0.001). Pages load one self-hosted font, Outfit, preloaded so text does not jump.
 
 ## Run it locally
 
@@ -51,7 +51,7 @@ analysis/gomoku/measure.py  reproducible win-rate measurement for one case study
 
 **Diagrams as HTML, not Mermaid or images.** Mermaid needs a large client script and shifts layout while it renders. `Flow.astro` draws boxes and arrows with an ordered list and CSS: sharp at any size, themed in light and dark, and read by screen readers as a sequence of steps.
 
-**Self-hosted font.** Space Grotesk, served from the site itself with a metric-matched fallback and a preload, so there are no third-party requests and no visible text jump.
+**Self-hosted font.** Outfit, served from the site itself with a metric-matched fallback and a preload, so there are no third-party requests and no visible text jump.
 
 **Link previews rendered at build.** `og/[slug].png.ts` uses Satori and resvg to draw a 1200 × 630 PNG for the home page and each case study from the same frontmatter the page uses. A changed result updates its preview automatically.
 

@@ -30,18 +30,12 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
   type="article"
   ogImage={`/og/${project.id}.png`}
   ogImageAlt={`${d.title}: ${d.result}`}
-  headerTone="overlay"
 >
-  <section class="band">
-    <div class="wide">
-      <p class="back"><a href="/portfolio">← Portfolio</a></p>
-      <h1>{d.title}</h1>
-    </div>
-  </section>
-
-  <article class="column case" aria-label={d.title}>
-    <p class="org">{d.role} · {d.org} · {d.dates}</p>
-    <blockquote class="outcome">{d.result}</blockquote>
+  <article class="column case" aria-labelledby="case-title">
+    <p class="back"><a class="pill-button light" href="/#work">← All work</a></p>
+    <p class="org" data-reveal>{d.role} · {d.org} · {d.dates}</p>
+    <h1 id="case-title" data-reveal>{d.title}</h1>
+    <blockquote class="outcome" data-reveal>{d.result}</blockquote>
     <ul class="tags" aria-label="Stack">
       {d.stack.map((item) => <li>{item}</li>)}
     </ul>
@@ -73,7 +67,7 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
       )
     }
 
-    <div class="prose">
+    <div class="prose sheet">
       <Content />
     </div>
 
@@ -85,22 +79,8 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
 </Base>
 
 <style>
-  .back {
-    margin-bottom: var(--space-4);
-    font-size: 0.9375rem;
-  }
-
-  .back a {
-    color: var(--on-dark-muted);
-    text-decoration: none;
-  }
-
-  .back a:hover {
-    color: var(--on-dark);
-  }
-
   .case {
-    padding-block: var(--space-8) var(--space-9);
+    padding-block: clamp(8rem, 16vh, 10rem) var(--space-9);
   }
 
   .case > * + * {
@@ -108,41 +88,93 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
   }
 
   .org {
+    display: inline-block;
+    padding: 0.2rem 0.8rem 0.25rem;
+    border-radius: 999px;
+    background: var(--sand);
     font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4.5rem);
+    letter-spacing: -0.04em;
   }
 
   .outcome {
-    font-size: 1.1875rem;
-    line-height: 1.55;
+    padding: 1.5rem 1.75rem;
+    border-radius: 1.75rem;
+    background: var(--teal);
+    color: var(--white);
+    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.4;
   }
 
   .summary {
-    font-size: 1.0625rem;
-    line-height: 1.75;
+    font-size: 1.1875rem;
+    line-height: 1.65;
   }
 
   .toc {
-    padding-top: var(--space-2);
+    padding: 1.5rem 1.75rem;
+    border-radius: 1.75rem;
+    background: var(--paper);
   }
 
-  .toc .arrow-list {
-    margin-top: var(--space-2);
+  .toc .label {
+    font-weight: 700;
+  }
+
+  .toc ul {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc li + li {
+    margin-top: 0.3rem;
+  }
+
+  .toc li::before {
+    content: '→ ';
+  }
+
+  .sheet {
+    margin-top: var(--space-7) !important;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+  }
+
+  .sheet > :global(h2:first-child) {
+    margin-top: 0;
   }
 
   .next {
-    margin-top: var(--space-9) !important;
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--rule);
+    margin-top: var(--space-8) !important;
+    padding: 2rem;
+    border-radius: 2rem;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .next .label {
+    color: #b9c3c4;
   }
 
   .next p + p {
     margin-top: var(--space-2);
-    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
 
   .next a {
     text-decoration: none;
+  }
+
+  .next a:hover {
+    color: var(--yellow);
   }
 </style>

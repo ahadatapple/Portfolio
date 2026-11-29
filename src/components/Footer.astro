@@ -1,84 +1,97 @@
 ---
-import Icons from './Icons.astro';
+import Wordmark from './Wordmark.astro';
 import { profile } from '../data/site';
-
-interface Props {
-  dark?: boolean;
-}
-const { dark = false } = Astro.props;
 const year = new Date().getFullYear();
-const links = [
-  { label: 'About', href: '/' },
-  { label: 'Experience', href: '/experience' },
-  { label: 'Portfolio', href: '/portfolio' },
-  { label: 'Resume', href: '/resume' },
-  { label: 'Contact', href: '/contact' },
-];
 ---
 
-<footer class:list={['site-footer', { dark }]}>
-  <nav aria-label="Footer">
-    <ul class="links">
-      {
-        links.map((link) => (
-          <li>
-            <a href={link.href}>{link.label}</a>
-          </li>
-        ))
-      }
+<footer class="site-footer">
+  <div class="bar">
+    <a class="mark" href="/" aria-label={`${profile.name}, home`}><Wordmark lines={['AR']} label="AR" /></a>
+    <ul class="info">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg>
+        {profile.location}
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"></rect><path d="M4 7l8 6 8-6"></path></svg>
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      </li>
     </ul>
-  </nav>
-  <p class="copy">© {year} {profile.name} · {profile.location}</p>
-  <div class="icons"><Icons /></div>
+    <ul class="links">
+      <li><a href={profile.linkedin}>LinkedIn</a></li>
+      {profile.github && <li><a href={profile.github}>GitHub</a></li>}
+      <li><a href="/resume">Résumé</a></li>
+      <li>© {year} {profile.name}</li>
+    </ul>
+  </div>
 </footer>
 
 <style>
   .site-footer {
-    display: grid;
-    justify-items: center;
-    gap: var(--space-3);
-    padding: var(--space-6) var(--gutter) var(--space-7);
-    border-top: 1px solid var(--rule);
-    text-align: center;
+    padding: 0 var(--edge) var(--edge);
   }
 
-  .site-footer.dark {
-    background: var(--dark);
-    border-top-color: #1d1f24;
-    color: var(--on-dark);
-    --icon-cut: var(--dark);
-  }
-
-  .links {
+  .bar {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    align-items: center;
+    gap: 1rem 2.5rem;
+    padding: 1rem 2rem;
+    border-radius: 2rem;
+    background: var(--paper);
     font-size: 0.9375rem;
   }
 
-  .links li + li::before {
-    content: '|';
-    margin-inline: 0.6rem;
-    color: var(--faint);
+  .mark {
+    width: 2.75rem;
+    color: var(--ink);
   }
 
-  .links a {
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .info li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .info svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .links {
+    margin-left: auto;
+  }
+
+  a {
     text-decoration: none;
   }
 
-  .links a:hover {
+  a:hover {
     text-decoration: underline;
   }
 
-  .copy {
-    font-size: 0.8125rem;
-    color: var(--faint);
-  }
+  @media (max-width: 48rem) {
+    .bar {
+      flex-direction: column;
+      align-items: flex-start;
+      border-radius: 1.75rem;
+      padding: 1.5rem;
+    }
 
-  .dark .copy {
-    color: var(--on-dark-muted);
+    .links {
+      margin-left: 0;
+    }
   }
 </style>

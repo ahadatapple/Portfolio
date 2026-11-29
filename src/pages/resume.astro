@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Pills from '../components/Pills.astro';
 import { profile, experience, education, honors, skills } from '../data/site';
 
 const projects = [
@@ -11,13 +12,13 @@ const work = experience.map((role) => ({ ...role, dates: role.dates || 'Current'
 
 <Base title={`Resume · ${profile.name}`} description="Ahad Rahman’s résumé: education, experience, projects, honors and skills.">
   <div class="column page">
-    <h1>Resume</h1>
-    <p class="downloads">
-      <a class="button button-solid" href={profile.resume}>Software version</a>
-      <a class="button" href={profile.resumeEE}>Hardware version</a>
+    <Pills as="h1" lines={[[{ text: 'Résumé', tone: 'teal' }], [{ dot: 'yellow' }, { text: 'Ahad Rahman', tone: 'white' }]]} />
+    <p class="button-row downloads">
+      <a class="pill-button" href={profile.resume}>Software version</a>
+      <a class="pill-button dark" href={profile.resumeEE}>Hardware version</a>
     </p>
 
-    <section aria-labelledby="edu">
+    <section data-reveal aria-labelledby="edu">
       <h2 id="edu" class="label">Education</h2>
       <ul class="rows">
         <li>
@@ -30,7 +31,7 @@ const work = experience.map((role) => ({ ...role, dates: role.dates || 'Current'
       </ul>
     </section>
 
-    <section aria-labelledby="work">
+    <section data-reveal aria-labelledby="work">
       <h2 id="work" class="label">Experience</h2>
       <ul class="rows">
         {
@@ -47,7 +48,7 @@ const work = experience.map((role) => ({ ...role, dates: role.dates || 'Current'
       </ul>
     </section>
 
-    <section aria-labelledby="proj">
+    <section data-reveal aria-labelledby="proj">
       <h2 id="proj" class="label">Projects</h2>
       <ul class="rows">
         {
@@ -64,14 +65,14 @@ const work = experience.map((role) => ({ ...role, dates: role.dates || 'Current'
       </ul>
     </section>
 
-    <section aria-labelledby="honors">
+    <section data-reveal aria-labelledby="honors">
       <h2 id="honors" class="label">Honors & Activities</h2>
       <ul class="rows plain">
         {honors.map((item) => <li>{item}</li>)}
       </ul>
     </section>
 
-    <section aria-labelledby="skills">
+    <section data-reveal aria-labelledby="skills">
       <h2 id="skills" class="label">Skills</h2>
       <ul class="rows">
         {
@@ -87,7 +88,7 @@ const work = experience.map((role) => ({ ...role, dates: role.dates || 'Current'
       </ul>
     </section>
 
-    <section aria-labelledby="profiles">
+    <section data-reveal aria-labelledby="profiles">
       <h2 id="profiles" class="label">Profiles</h2>
       <ul class="rows plain">
         <li><a href={profile.linkedin}>LinkedIn</a> — linkedin.com/in/ahad-rahman-rice</li>
@@ -100,35 +101,29 @@ const work = experience.map((role) => ({ ...role, dates: role.dates || 'Current'
 
 <style>
   .page {
-    padding-block: var(--space-8) var(--space-9);
-  }
-
-  h1 {
-    font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.5rem);
-    text-align: center;
+    padding-block: clamp(8rem, 16vh, 10rem) var(--space-9);
   }
 
   .downloads {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-3);
-    margin-top: var(--space-5);
+    margin-top: var(--space-6);
   }
 
   section {
-    margin-top: var(--space-8);
+    margin-top: var(--space-6);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: 2rem;
+    background: var(--white);
   }
 
   .label {
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--rule);
-    letter-spacing: 0.08em;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   .rows {
     list-style: none;
-    margin: 0;
+    margin: 0.75rem 0 0;
     padding: 0;
   }
 
@@ -138,16 +133,15 @@ const work = experience.map((role) => ({ ...role, dates: role.dates || 'Current'
     align-items: baseline;
     gap: var(--space-5);
     padding-block: var(--space-3);
-    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--sand);
   }
 
   .rows.plain > li {
     display: block;
-    font-size: 0.9375rem;
   }
 
   .title {
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .sub {
@@ -158,9 +152,17 @@ const work = experience.map((role) => ({ ...role, dates: role.dates || 'Current'
 
   .date {
     flex: none;
+    padding: 0.1rem 0.7rem 0.15rem;
+    border-radius: 999px;
+    background: var(--sand);
     font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--muted);
-    text-align: right;
+    font-weight: 600;
+  }
+
+  @media (max-width: 34rem) {
+    .rows > li {
+      flex-direction: column;
+      gap: 0.4rem;
+    }
   }
 </style>

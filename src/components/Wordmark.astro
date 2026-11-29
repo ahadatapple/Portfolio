@@ -1,0 +1,96 @@
+---
+// Letters drawn as thick strokes with round ends, on a 100-unit-high grid.
+// With `draw`, each stroke draws itself in, one letter after another.
+interface Props {
+  lines: string[];
+  // Indent each line by this fraction of the widest line (0 = left, 1 = right).
+  align?: number[];
+  draw?: boolean;
+  class?: string;
+  label?: string;
+}
+
+const glyphs: Record<string, { w: number; d: string }> = {
+  A: { w: 84, d: 'M11 89 L42 11 L73 89 M23 62 H61' },
+  D: { w: 86, d: 'M11 11 V89 H36 A39 39 0 0 0 36 11 Z' },
+  H: { w: 80, d: 'M11 11 V89 M69 11 V89 M11 50 H69' },
+  M: { w: 100, d: 'M11 89 V11 L50 62 L89 11 V89' },
+  N: { w: 82, d: 'M11 89 V11 L71 89 V11' },
+  R: { w: 76, d: 'M11 89 V11 H42 A20 20 0 0 1 42 51 H11 M38 51 L65 89' },
+};
+
+const GAP = 16;
+const LINE = 130;
+const { lines, align = [], draw = false, class: className, label = lines.join(' ') } = Astro.props;
+
+const widthOf = (line: string) => [...line].reduce((sum, ch, i) => sum + glyphs[ch].w + (i ? GAP : 0), 0);
+const widest = Math.max(...lines.map(widthOf));
+let n = 0;
+const rows = lines.map((line, row) => {
+  let x = (widest - widthOf(line)) * (align[row] ?? 0);
+  return [...line].map((ch) => {
+    const g = glyphs[ch];
+    const out = { d: g.d, x, y: row * LINE, i: n++ };
+    x += g.w + GAP;
+    return out;
+  });
+});
+const height = (lines.length - 1) * LINE + 100;
+---
+
+<svg class:list={['wordmark', className, { draw }]} viewBox={`0 0 ${widest} ${height}`} role="img" aria-label={label}>
+  {
+    rows.flat().map((g) => (
+      <path class={`s${Math.min(g.i, 11)}`} d={g.d} transform={`translate(${g.x} ${g.y})`} pathLength="1" />
+    ))
+  }
+</svg>
+
+<style>
+  .wordmark {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 22;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .draw path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.1s var(--ease) forwards;
+  }
+
+  .s0 { animation-delay: 0.1s !important; }
+  .s1 { animation-delay: 0.2s !important; }
+  .s2 { animation-delay: 0.3s !important; }
+  .s3 { animation-delay: 0.4s !important; }
+  .s4 { animation-delay: 0.55s !important; }
+  .s5 { animation-delay: 0.65s !important; }
+  .s6 { animation-delay: 0.75s !important; }
+  .s7 { animation-delay: 0.85s !important; }
+  .s8 { animation-delay: 0.95s !important; }
+  .s9 { animation-delay: 1.05s !important; }
+  .s10 { animation-delay: 1.15s !important; }
+  .s11 { animation-delay: 1.25s !important; }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .draw path {
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+  }
+</style>

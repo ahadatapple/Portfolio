@@ -56,8 +56,8 @@ const { caption, stages, note } = Astro.props;
   .flow {
     margin: var(--space-7) 0;
     padding: var(--space-6) var(--space-5);
-    border: 1px solid var(--rule);
-    background: #fafafa;
+    border-radius: 1.75rem;
+    background: var(--bg);
   }
 
   .stages,
@@ -92,18 +92,18 @@ const { caption, stages, note } = Astro.props;
     gap: 0.15rem;
     min-height: 3.25rem;
     padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--text);
+    border-radius: 1rem;
     text-align: center;
-    background: var(--bg);
+    background: var(--white);
   }
 
   .node.accent {
-    background: var(--text);
-    color: var(--bg);
+    background: var(--teal);
+    color: var(--white);
   }
 
   .node.accent .node-detail {
-    color: #d0d0d0;
+    color: #d8eeee;
   }
 
   .node-title {
