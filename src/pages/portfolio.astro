@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { profile, recognition, alsoShipped, timeline } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const alfred = timeline.find((point) => point.id === 'alfred');
+
+interface Entry {
+  id: string;
+  title: string;
+  org: string;
+  body: string;
+  outcome?: string;
+  stack?: string[];
+  links: { label: string; href: string; external?: boolean }[];
+}
+
+const fromProject = (p: (typeof projects)[number]): Entry => ({
+  id: p.id,
+  title: p.data.title,
+  org: `${p.data.role} · ${p.data.org} · ${p.data.dates}`,
+  body: p.data.summary,
+  outcome: p.data.result,
+  stack: p.data.stack,
+  links: [{ label: 'Read the full case study', href: `/projects/${p.id}` }, ...p.data.links.map((l) => ({ ...l, external: true }))],
+});
+
+const entries: Entry[] = [
+  fromProject(projects[0]),
+  ...(alfred
+    ? [
+        {
+          id: 'alfred',
+          title: 'Alfred',
+          org: 'Co-founder, backend',
+          body: 'An assistant in the Mac’s notch that keeps up with email, calendar and the work on screen, and has the work ready before you ask. ' + alfred.body,
+          links: alfred.links.map((l) => ({ ...l, external: true })),
+        },
+      ]
+    : []),
+  ...projects.slice(1).map(fromProject),
+  ...alsoShipped.map((card) => ({
+    id: card.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    title: card.title,
+    org: `${card.context} · ${card.dates}`,
+    body: card.body,
+    links: card.links.map((l) => ({ ...l, external: true })),
+  })),
+];
+---
+
+<Base title={`Portfolio · ${profile.name}`} description="Projects by Ahad Rahman: gesture recognition research, Alfred, a Gomoku engine, production QA and more." headerTone="overlay">
+  <section class="band">
+    <div class="wide"><h1>Portfolio</h1></div>
+  </section>
+
+  <div class="column body">
+    <section aria-labelledby="recognition-title">
+      <h2 id="recognition-title">Selected Recognition</h2>
+      <ul class="rule-list recognition">
+        {recognition.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    {
+      entries.map((entry) => (
+        <article class="entry" id={entry.id} aria-labelledby={`${entry.id}-title`}>
+          <h2 id={`${entry.id}-title`}>{entry.title}</h2>
+          <p class="org">{entry.org}</p>
+          <p>{entry.body}</p>
+          {entry.outcome && <blockquote class="outcome">{entry.outcome}</blockquote>}
+          {entry.stack && (
+            <ul class="tags" aria-label="Stack">
+              {entry.stack.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+          {entry.links.length > 0 && (
+            <>
+              <p class="label">Links</p>
+              <ul class="arrow-list">
+                {entry.links.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </article>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .body {
+    padding-block: var(--space-8) var(--space-9);
+  }
+
+  .body h2 {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  }
+
+  .recognition {
+    margin-top: var(--space-5);
+  }
+
+  .entry {
+    margin-top: var(--space-8);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--rule);
+  }
+
+  .entry > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .entry .org {
+    margin-top: var(--space-1);
+    font-size: 0.9375rem;
+  }
+
+  .entry > p:not(.org):not(.label) {
+    line-height: 1.75;
+  }
+
+  .entry .label {
+    margin-top: var(--space-6);
+  }
+
+  .entry .arrow-list {
+    margin-top: var(--space-2);
+  }
+</style>

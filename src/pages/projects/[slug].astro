@@ -2,7 +2,6 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Scribble from '../../components/Scribble.astro';
 import { profile } from '../../data/site';
 
 export async function getStaticPaths() {
@@ -31,236 +30,119 @@ const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'n
   type="article"
   ogImage={`/og/${project.id}.png`}
   ogImageAlt={`${d.title}: ${d.result}`}
+  headerTone="overlay"
 >
-  <article class="container case" aria-labelledby="case-title">
-    <header class="case-header">
-      <p class="back"><a href="/#projects">← All projects</a></p>
-      <h1 id="case-title">{d.title}</h1>
-      <p class="result">{d.result}</p>
-      <ul class="facts" aria-label="Project facts">
-        <li>{d.role}</li>
-        <li>{d.org}</li>
-        <li>{d.dates}</li>
-      </ul>
-      <ul class="stack-list stack" aria-label="Stack">
-        {d.stack.map((item) => <li>{item}</li>)}
-      </ul>
-      {
-        d.links.length > 0 && (
-          <ul class="links">
+  <section class="band">
+    <div class="wide">
+      <p class="back"><a href="/portfolio">← Portfolio</a></p>
+      <h1>{d.title}</h1>
+    </div>
+  </section>
+
+  <article class="column case" aria-label={d.title}>
+    <p class="org">{d.role} · {d.org} · {d.dates}</p>
+    <blockquote class="outcome">{d.result}</blockquote>
+    <ul class="tags" aria-label="Stack">
+      {d.stack.map((item) => <li>{item}</li>)}
+    </ul>
+    {
+      d.status && (
+        <p class="callout">
+          <strong>Status, {updated}:</strong> {d.status}
+        </p>
+      )
+    }
+    <p class="summary">{d.summary}</p>
+    {
+      (sections.length > 1 || d.links.length > 0) && (
+        <nav aria-label="On this page" class="toc">
+          <p class="label">On this page</p>
+          <ul class="arrow-list">
+            {sections.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
             {d.links.map((link) => (
               <li>
-                <a class="button button-primary" href={link.href}>
-                  {link.label} <span aria-hidden="true">→</span>
-                </a>
+                <a href={link.href}>{link.label}</a>
               </li>
             ))}
           </ul>
-        )
-      }
-    </header>
-
-    <div class="intro">
-      {
-        d.status && (
-          <p class="callout">
-            <strong>Status, {updated}:</strong> {d.status}
-          </p>
-        )
-      }
-      <p class="summary">{d.summary}</p>
-      {
-        sections.length > 1 && (
-          <nav class="card toc" aria-label="On this page">
-            <ol>
-              {sections.map((h) => (
-                <li>
-                  <a href={`#${h.slug}`}>{h.text}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )
-      }
-    </div>
+        </nav>
+      )
+    }
 
     <div class="prose">
       <Content />
     </div>
 
-    <footer class="card case-footer">
-      <p class="section-label">Next project</p>
-      <a class="next" href={`/projects/${next.id}`}>
-        <span class="underlined">{next.data.title}<Scribble kind="underline" /></span> <span aria-hidden="true">→</span>
-      </a>
+    <footer class="next">
+      <p class="label">Next project</p>
+      <p><a href={`/projects/${next.id}`}>{next.data.title} →</a></p>
     </footer>
   </article>
 </Base>
 
 <style>
-  .case {
-    padding-top: var(--space-7);
-  }
-
-  .case-header {
-    text-align: center;
-  }
-
-  .case-header > * + * {
-    margin-top: var(--space-4);
-  }
-
   .back {
+    margin-bottom: var(--space-4);
     font-size: 0.9375rem;
-    font-weight: 500;
   }
 
   .back a {
-    color: var(--muted);
+    color: var(--on-dark-muted);
     text-decoration: none;
   }
 
   .back a:hover {
-    color: var(--text);
+    color: var(--on-dark);
   }
 
-  .kicker {
-    font-size: 1.6rem;
-    line-height: 1;
-    transform: rotate(-2deg);
-    margin-top: var(--space-6) !important;
+  .case {
+    padding-block: var(--space-8) var(--space-9);
   }
 
-  h1 {
-    font-size: clamp(2.4rem, 1.5rem + 4vw, 4rem);
-    letter-spacing: -0.045em;
-    margin-top: var(--space-2) !important;
-  }
-
-  .result {
-    max-width: 34rem;
-    margin-inline: auto;
-    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3rem);
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-2);
-    list-style: none;
-    padding: 0;
-    margin-top: var(--space-6) !important;
-  }
-
-  .facts li {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    padding: 0.4rem 0.9rem;
-    border-radius: 999px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    font-size: 0.875rem;
-    font-weight: 550;
-  }
-
-
-  .stack {
-    justify-content: center;
-  }
-
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-3);
-    list-style: none;
-    padding: 0;
-    margin-top: var(--space-5) !important;
-  }
-
-  .intro {
-    margin-top: var(--space-8);
-  }
-
-  .intro > * + * {
+  .case > * + * {
     margin-top: var(--space-5);
   }
 
-  .summary {
+  .org {
+    font-size: 0.9375rem;
+  }
+
+  .outcome {
     font-size: 1.1875rem;
-    line-height: 1.6;
+    line-height: 1.55;
+  }
+
+  .summary {
+    font-size: 1.0625rem;
+    line-height: 1.75;
   }
 
   .toc {
-    padding: var(--space-5) var(--space-6);
-    border-radius: 20px;
+    padding-top: var(--space-2);
   }
 
-  .toc ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .toc li {
-    display: flex;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-  }
-
-  .toc li + li {
-    border-top: 1px solid var(--rule);
-  }
-
-  .toc-n {
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    color: var(--accent-ink);
-    padding-top: 0.15rem;
-  }
-
-  .toc a {
-    font-weight: 550;
-    color: var(--text);
-    text-decoration: none;
-  }
-
-  .toc a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-  }
-
-  .prose {
+  .toc .arrow-list {
     margin-top: var(--space-2);
   }
 
-  .case-footer {
-    margin-top: var(--space-9);
-    padding: var(--space-7) var(--space-6);
-    text-align: center;
-  }
-
-  .case-footer .hand {
-    font-size: 1.6rem;
-    line-height: 1;
-  }
-
   .next {
-    display: inline-block;
-    margin-top: var(--space-3);
-    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    color: var(--text);
-    text-decoration: none;
+    margin-top: var(--space-9) !important;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--rule);
   }
 
-  .case-footer .muted {
-    max-width: 30rem;
-    margin: var(--space-4) auto 0;
+  .next p + p {
+    margin-top: var(--space-2);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .next a {
+    text-decoration: none;
   }
 </style>

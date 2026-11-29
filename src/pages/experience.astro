@@ -1,0 +1,328 @@
+---
+// A dark, full-screen career timeline. Each point links to a side panel that
+// slides in with CSS :target, so it works without JavaScript.
+import Base from '../layouts/Base.astro';
+import Icons from '../components/Icons.astro';
+import { profile, timeline } from '../data/site';
+---
+
+<Base
+  title={`Experience · ${profile.name}`}
+  description="Ahad Rahman’s experience: research, a startup, an internship and projects, on one interactive timeline."
+  headerTone="dark"
+  darkFooter
+  bodyClass="page-dark"
+>
+  <section id="career" class="career" aria-labelledby="career-title">
+    <div class="wide track-wrap">
+      <ol class="track">
+        {
+          timeline.map((point) => (
+            <li>
+              <a href={`#xp-${point.id}`} class="point">
+                <span class="dot" aria-hidden="true" />
+                <span class="when">{point.when}</span>
+                <span class="what">{point.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="wide intro">
+      <div>
+        <h1 id="career-title">Career<br />Timeline</h1>
+        <p class="kicker">Software · Machine learning · Research</p>
+        <p class="lead">Research, a startup, an internship and the projects in between. Select any point to read more.</p>
+      </div>
+      <div class="intro-icons"><Icons /></div>
+    </div>
+
+    {
+      timeline.map((point) => (
+        <aside id={`xp-${point.id}`} class="panel" aria-labelledby={`xp-${point.id}-title`}>
+          <a class="close" href="#career">
+            <span class="visually-hidden">Close details</span>
+            <span aria-hidden="true">✕</span>
+          </a>
+          <p class="panel-when">{point.when}</p>
+          <h2 id={`xp-${point.id}-title`}>{point.title}</h2>
+          <p class="panel-org">{point.org}</p>
+          <p class="panel-body">{point.body}</p>
+          {point.links.length > 0 && (
+            <ul class="panel-links">
+              {point.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  :global(body.page-dark) {
+    background: var(--dark);
+  }
+
+  .career {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 4rem);
+    min-height: calc(100svh - 4rem);
+    padding-block: var(--space-7) var(--space-6);
+    overflow: hidden;
+    background: var(--dark) url('/hero.svg') center / cover no-repeat;
+    color: var(--on-dark);
+    --icon-cut: var(--dark);
+  }
+
+  /* The timeline itself */
+  .track-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .track {
+    position: relative;
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .point {
+    display: grid;
+    grid-template-columns: 1rem 1fr;
+    align-items: baseline;
+    column-gap: var(--space-3);
+    padding-block: var(--space-3);
+    color: var(--on-dark);
+    text-decoration: none;
+  }
+
+  .dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid var(--accent-bright);
+    border-radius: 50%;
+    background: var(--dark);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .when {
+    grid-column: 2;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-dark-muted);
+  }
+
+  .what {
+    grid-column: 2;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .point:hover,
+  .point:focus-visible {
+    color: #fff;
+  }
+
+  .point:hover .dot,
+  .point:focus-visible .dot {
+    background: var(--accent-bright);
+    transform: scale(1.25);
+  }
+
+  .point:hover .what {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  /* Intro at the bottom left, icons at the bottom right */
+  .intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+  }
+
+  .intro h1 {
+    font-size: clamp(2.6rem, 1.8rem + 3vw, 4.5rem);
+  }
+
+  .kicker {
+    margin-top: var(--space-4);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--on-dark-muted);
+  }
+
+  .lead {
+    max-width: 24rem;
+    margin-top: var(--space-3);
+    font-size: 0.9375rem;
+    color: var(--on-dark-muted);
+  }
+
+  .intro-icons {
+    color: var(--on-dark);
+  }
+
+  /* Side panel, opened by the link's #target */
+  .panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 30;
+    width: min(28rem, 100%);
+    padding: 5rem var(--space-6) var(--space-6);
+    overflow-y: auto;
+    background: #0c0e12;
+    border-left: 1px solid #23262d;
+    color: var(--on-dark);
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+
+  .panel:target {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.25s ease;
+  }
+
+  .close {
+    position: absolute;
+    top: var(--space-5);
+    right: var(--space-5);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--on-dark);
+    font-size: 1.125rem;
+    text-decoration: none;
+  }
+
+  .panel-when {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-bright);
+  }
+
+  .panel h2 {
+    margin-top: var(--space-3);
+    font-size: 1.75rem;
+  }
+
+  .panel-org {
+    margin-top: var(--space-2);
+    font-style: italic;
+    color: var(--on-dark-muted);
+  }
+
+  .panel-body {
+    margin-top: var(--space-5);
+    line-height: 1.7;
+  }
+
+  .panel-links {
+    list-style: none;
+    margin: var(--space-6) 0 0;
+    padding: var(--space-4) 0 0;
+    border-top: 1px solid #23262d;
+  }
+
+  .panel-links li + li {
+    margin-top: var(--space-2);
+  }
+
+  .panel-links a {
+    color: var(--on-dark);
+  }
+
+  .panel-links a::before {
+    content: '→ ';
+  }
+
+  .panel-links a:hover {
+    color: var(--accent-bright);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .panel:target,
+    .dot {
+      transition: none;
+    }
+  }
+
+  /* Wide screens: a horizontal timeline across the middle */
+  @media (min-width: 56rem) {
+    .track {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .track::before {
+      content: '';
+      position: absolute;
+      top: 0.35rem;
+      left: 0;
+      right: 0;
+      border-top: 1px solid rgb(255 255 255 / 0.28);
+    }
+
+    .point {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding-block: 0;
+      padding-right: var(--space-3);
+    }
+
+    .dot {
+      position: relative;
+      margin-bottom: var(--space-3);
+    }
+  }
+
+  /* Narrow screens: a vertical line down the left */
+  @media (max-width: 55.99rem) {
+    .track::before {
+      content: '';
+      position: absolute;
+      top: 1rem;
+      bottom: 1rem;
+      left: 0.34rem;
+      border-left: 1px solid rgb(255 255 255 / 0.28);
+    }
+
+    .dot {
+      position: relative;
+      align-self: center;
+      grid-row: span 2;
+    }
+
+    .intro {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

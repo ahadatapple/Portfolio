@@ -17,7 +17,7 @@ export const GET: APIRoute = async () => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#1f4d5a',
+          background: '#0a0a0a',
           color: '#ffffff',
           fontFamily: 'Inter',
           fontSize: 78,

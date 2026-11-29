@@ -3,25 +3,26 @@ import Base from '../layouts/Base.astro';
 import { profile } from '../data/site';
 ---
 
-<Base title={`Page not found · ${profile.name}`} description="This page does not exist.">
-  <section class="container missing" aria-labelledby="missing-title">
-    <p class="meta">404</p>
-    <h1 id="missing-title">This page does not exist.</h1>
+<Base title={`Page not found · ${profile.name}`} description="This page does not exist." headerTone="overlay">
+  <section class="band">
+    <div class="wide"><h1>Page not found</h1></div>
+  </section>
+  <section class="column missing">
     <p>The link may be old, or the address may have a typo.</p>
-    <ul class="link-row">
+    <ul class="arrow-list">
       <li><a href="/">Home</a></li>
-      <li><a href="/#projects">Projects</a></li>
-      <li><a href={profile.resume}>Résumé</a></li>
+      <li><a href="/portfolio">Portfolio</a></li>
+      <li><a href="/resume">Resume</a></li>
     </ul>
   </section>
 </Base>
 
 <style>
   .missing {
-    padding-block: var(--space-8);
+    padding-block: var(--space-8) var(--space-9);
   }
 
-  .missing > * + * {
-    margin-top: var(--space-4);
+  .missing .arrow-list {
+    margin-top: var(--space-5);
   }
 </style>

@@ -1,7 +1,7 @@
 ---
-import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/space-grotesk/wght.css';
 import '../styles/global.css';
-import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import fontLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { meta, profile } from '../data/site';
@@ -14,6 +14,9 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   jsonLd?: Record<string, unknown>;
+  headerTone?: 'overlay' | 'dark' | 'light';
+  darkFooter?: boolean;
+  bodyClass?: string;
 }
 
 const {
@@ -23,6 +26,9 @@ const {
   ogImage = '/og/home.png',
   ogImageAlt = `${profile.name}: ${profile.hero}`,
   jsonLd,
+  headerTone = 'light',
+  darkFooter = false,
+  bodyClass,
 } = Astro.props;
 
 // Social sites need absolute URLs. Astro.site comes from SITE_URL or the
@@ -41,12 +47,11 @@ const image = abs(ogImage);
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
     {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
-    <meta name="theme-color" content="#f4fbfa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1f2b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
 
     <!-- Open Graph: LinkedIn, Slack, Discord, iMessage, Facebook -->
     <meta property="og:type" content={type} />
@@ -71,25 +76,13 @@ const image = abs(ogImage);
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    <script is:inline>
-      (() => {
-        try {
-          const saved = localStorage.getItem('theme');
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.dataset.theme = saved;
-          }
-        } catch (_) {
-          /* Storage can be unavailable; the OS setting applies. */
-        }
-      })();
-    </script>
   </head>
-  <body>
+  <body class={bodyClass}>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    <Header tone={headerTone} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer dark={darkFooter} />
   </body>
 </html>
