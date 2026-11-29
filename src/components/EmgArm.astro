@@ -39,81 +39,195 @@ const fingers = [
 ];
 ---
 
-<svg class="emg-arm" viewBox="0 0 560 760" role="img" aria-label="Illustration: a forearm wearing four EMG electrodes, with live muscle signals as the hand makes gestures">
-  <defs>
-    <clipPath id="readout-clip"><rect x="352" y="300" width="186" height="190" rx="22"></rect></clipPath>
-  </defs>
+<div class="emg3d" role="img" aria-label="Illustration: a forearm wearing four EMG electrodes, with live muscle signals as the hand makes gestures">
+  <!-- Depth layers, back to front: shadow, arm, electrodes and leads, readout. -->
+  <div class="layer shadow" aria-hidden="true"></div>
 
-  <g class="sway">
-    <!-- Forearm, with a shirt cuff where it starts -->
-    <path class="skin" d="M112 -40 C 104 120, 128 330, 146 478 L 258 478 C 272 330, 300 120, 290 -40 Z"></path>
-    <rect class="cuff" x="98" y="-70" width="206" height="96" rx="34"></rect>
-    <path class="muscle" d="M150 50 C 160 150, 175 260, 182 380"></path>
-    <path class="muscle" d="M250 20 C 245 140, 232 250, 226 370"></path>
-    <path class="muscle" d="M205 60 C 206 170, 204 280, 204 420"></path>
-
-    <!-- Hand: palm, thumb and four fingers that curl with each gesture -->
-    <g class="hand">
-      <rect class="skin" x="136" y="462" width="132" height="128" rx="46"></rect>
-      <rect class="skin finger f-thumb" x="104" y="498" width="30" height="86" rx="15"></rect>
-      {fingers.map((f) => <rect class:list={['skin', 'finger', f.cls]} x={f.x} y="560" width="26" height={f.len} rx="13" />)}
-      <path class="crease" d="M160 520 C 185 540, 225 540, 248 515"></path>
+  <svg class="layer arm-layer" viewBox="0 0 560 760" aria-hidden="true">
+    <defs>
+      <linearGradient id="skin-shade" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#d9d2c6"></stop>
+        <stop offset="0.18" stop-color="#f3efe8"></stop>
+        <stop offset="0.42" stop-color="#ffffff"></stop>
+        <stop offset="0.78" stop-color="#ece6dc"></stop>
+        <stop offset="1" stop-color="#c9c1b3"></stop>
+      </linearGradient>
+      <linearGradient id="cuff-shade" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#020a0c"></stop>
+        <stop offset="0.4" stop-color="#16353b"></stop>
+        <stop offset="1" stop-color="#020a0c"></stop>
+      </linearGradient>
+      <radialGradient id="skin-glow" cx="0.4" cy="0.35" r="0.6">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"></stop>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <g class="sway">
+      <path class="skin" d="M112 -40 C 104 120, 128 330, 146 478 L 258 478 C 272 330, 300 120, 290 -40 Z"></path>
+      <ellipse class="glow" cx="188" cy="200" rx="40" ry="190"></ellipse>
+      <path class="muscle" d="M150 50 C 160 150, 175 260, 182 380"></path>
+      <path class="muscle" d="M250 20 C 245 140, 232 250, 226 370"></path>
+      <rect class="cuff" x="98" y="-70" width="206" height="96" rx="34"></rect>
+      <rect class="cuff-rim" x="104" y="12" width="194" height="8" rx="4"></rect>
+      <g class="hand">
+        <rect class="skin" x="136" y="462" width="132" height="128" rx="46"></rect>
+        <rect class="skin finger f-thumb" x="104" y="498" width="30" height="86" rx="15"></rect>
+        {fingers.map((f) => <rect class:list={['skin', 'finger', f.cls]} x={f.x} y="560" width="26" height={f.len} rx="13" />)}
+        <path class="crease" d="M160 520 C 185 540, 225 540, 248 515"></path>
+      </g>
     </g>
+  </svg>
 
-    <!-- Leads from each electrode to the recorder, with pulses running along them -->
-    {pads.map((p, i) => <path class="lead" d={lead(p, i)} />)}
-    {pads.map((p, i) => <path class:list={['pulse', `p${i}`]} d={lead(p, i)} pathLength="1" />)}
-
-    <!-- Electrodes -->
-    {
-      pads.map((p) => (
-        <g class:list={['pad', `pad${p.n}`]}>
-          <rect x={p.x} y={p.y} width="30" height="50" rx="15" />
-          <text x={p.x + 15} y={p.y + 31}>{p.n}</text>
-        </g>
-      ))
-    }
-
-  <!-- Recorder -->
-  <g class="device">
-    <rect x={device.x} y={device.y} width="96" height="84" rx="24"></rect>
-    <circle class="led" cx={device.x + 74} cy={device.y + 20} r="7"></circle>
-    <rect class="slot" x={device.x + 18} y={device.y + 48} width="60" height="10" rx="5"></rect>
-  </g>
-  </g>
-
-  <!-- Four-channel EMG readout -->
-  <g class="readout">
-    <rect class="screen" x="352" y="300" width="186" height="190" rx="22"></rect>
-    <g clip-path="url(#readout-clip)">
+  <svg class="layer gear-layer" viewBox="0 0 560 760" aria-hidden="true">
+    <defs>
+      <linearGradient id="pad-shade" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#47b3b3"></stop>
+        <stop offset="0.5" stop-color="#1f7f80"></stop>
+        <stop offset="1" stop-color="#0f4f50"></stop>
+      </linearGradient>
+      <linearGradient id="device-shade" x1="0" x2="0.6" y1="0" y2="1">
+        <stop offset="0" stop-color="#26464c"></stop>
+        <stop offset="0.45" stop-color="#0b2328"></stop>
+        <stop offset="1" stop-color="#020a0c"></stop>
+      </linearGradient>
+    </defs>
+    <g class="sway">
+      {pads.map((p, i) => <path class="lead-shadow" d={lead(p, i)} />)}
+      {pads.map((p, i) => <path class="lead" d={lead(p, i)} />)}
+      {pads.map((p, i) => <path class="lead-shine" d={lead(p, i)} />)}
+      {pads.map((p, i) => <path class:list={['pulse', `p${i}`]} d={lead(p, i)} pathLength="1" />)}
       {
-        channels.map((c) => (
-          <g transform={`translate(352 ${336 + c.i * 42})`}>
-            <g class:list={['amp', `amp${c.i}`]}>
-              <polyline class:list={['wave', `w${c.i}`]} points={c.points} />
-            </g>
+        pads.map((p) => (
+          <g class:list={['pad', `pad${p.n}`]}>
+            <rect class="pad-shadow" x={p.x + 3} y={p.y + 5} width="30" height="50" rx="15" />
+            <rect class="pad-body" x={p.x} y={p.y} width="30" height="50" rx="15" />
+            <rect class="pad-shine" x={p.x + 6} y={p.y + 5} width="8" height="20" rx="4" />
+            <text x={p.x + 15} y={p.y + 32}>{p.n}</text>
           </g>
         ))
       }
+      <g class="device">
+        <rect class="device-shadow" x={device.x + 6} y={device.y + 10} width="96" height="84" rx="24"></rect>
+        <rect class="device-body" x={device.x} y={device.y} width="96" height="84" rx="24"></rect>
+        <rect class="device-shine" x={device.x + 10} y={device.y + 6} width="60" height="6" rx="3"></rect>
+        <circle class="led" cx={device.x + 74} cy={device.y + 22} r="7"></circle>
+        <rect class="slot" x={device.x + 18} y={device.y + 50} width="60" height="10" rx="5"></rect>
+      </g>
     </g>
-    {channels.map((c) => <text class="ch" x="362" y={322 + c.i * 42}>{`CH${c.i + 1}`}</text>)}
-  </g>
-</svg>
+  </svg>
+
+  <svg class="layer readout-layer" viewBox="0 0 560 760" aria-hidden="true">
+    <defs>
+      <clipPath id="readout-clip"><rect x="352" y="300" width="186" height="190" rx="22"></rect></clipPath>
+      <linearGradient id="glass" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"></stop>
+        <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+    <g class="readout">
+      <rect class="screen" x="352" y="300" width="186" height="190" rx="22"></rect>
+      <g clip-path="url(#readout-clip)">
+        {
+          channels.map((c) => (
+            <g transform={`translate(352 ${336 + c.i * 42})`}>
+              <g class:list={['amp', `amp${c.i}`]}>
+                <polyline class:list={['wave', `w${c.i}`]} points={c.points} />
+              </g>
+            </g>
+          ))
+        }
+      </g>
+      {channels.map((c) => <text class="ch" x="362" y={322 + c.i * 42}>{`CH${c.i + 1}`}</text>)}
+      <rect class="glass" x="352" y="300" width="186" height="190" rx="22"></rect>
+    </g>
+  </svg>
+</div>
 
 <style>
-  .emg-arm {
+  .emg3d {
+    position: relative;
     width: 100%;
     height: 100%;
-    overflow: visible;
+    transform-style: preserve-3d;
+    animation: turn 11s ease-in-out infinite alternate;
     font-family: var(--sans);
   }
 
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .shadow {
+    inset: 18% 22% 22% 30%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(6 26 30 / 0.13), rgb(6 26 30 / 0));
+    transform: translateZ(-90px) translate(4%, 4%);
+  }
+
+  .arm-layer {
+    transform: translateZ(0);
+  }
+
+  .gear-layer {
+    transform: translateZ(22px);
+  }
+
+  .readout-layer {
+    transform: translateZ(110px);
+  }
+
   .skin {
-    fill: var(--white);
+    fill: url(#skin-shade);
+  }
+
+  .glow {
+    fill: url(#skin-glow);
+    opacity: 0.7;
   }
 
   .cuff {
-    fill: var(--ink);
+    fill: url(#cuff-shade);
+  }
+
+  .cuff-rim {
+    fill: #2c4a50;
+  }
+
+  .lead-shadow {
+    fill: none;
+    stroke: rgb(6 26 30 / 0.18);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transform: translate(4px, 7px);
+  }
+
+  .lead-shine {
+    fill: none;
+    stroke: #5d7a7f;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    transform: translate(-0.8px, -1px);
+  }
+
+  .pad-shadow,
+  .device-shadow {
+    fill: rgb(6 26 30 / 0.2);
+  }
+
+  .pad-shine,
+  .device-shine {
+    fill: #ffffff;
+    opacity: 0.35;
+  }
+
+  .glass {
+    fill: url(#glass);
+    stroke: rgb(255 255 255 / 0.12);
+    stroke-width: 1.5;
   }
 
   .muscle {
@@ -165,16 +279,15 @@ const fingers = [
 
   .lead {
     fill: none;
-    stroke: var(--ink);
-    stroke-width: 2.5;
+    stroke: #0b2328;
+    stroke-width: 4;
     stroke-linecap: round;
-    opacity: 0.8;
   }
 
   .pulse {
     fill: none;
     stroke: var(--teal-soft);
-    stroke-width: 6;
+    stroke-width: 5;
     stroke-linecap: round;
     stroke-dasharray: 0.06 0.94;
     stroke-dashoffset: 1;
@@ -193,8 +306,8 @@ const fingers = [
     animation-delay: -1.2s;
   }
 
-  .pad rect {
-    fill: var(--teal);
+  .pad-body {
+    fill: url(#pad-shade);
   }
 
   .pad text {
@@ -222,8 +335,8 @@ const fingers = [
     animation-delay: 0.24s;
   }
 
-  .device > rect:first-child {
-    fill: var(--ink);
+  .device-body {
+    fill: url(#device-shade);
   }
 
   .slot {
@@ -388,6 +501,15 @@ const fingers = [
     }
     50% {
       transform: rotate(-1.6deg);
+    }
+  }
+
+  @keyframes turn {
+    0% {
+      transform: rotateY(-16deg) rotateX(5deg);
+    }
+    100% {
+      transform: rotateY(12deg) rotateX(-3deg);
     }
   }
 

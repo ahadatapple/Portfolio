@@ -218,3 +218,24 @@ if (!reduce && live.length) {
   if (document.readyState === 'complete') window.setTimeout(start, 2500);
   else window.addEventListener('load', () => window.setTimeout(start, 2500), { once: true });
 }
+
+// Tilt [data-tilt] toward the pointer, on devices with a fine pointer.
+const tilts = [...document.querySelectorAll<HTMLElement>('[data-tilt]')];
+if (!reduce && tilts.length && window.matchMedia('(pointer: fine)').matches) {
+  let frame = 0;
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const x = event.clientX / window.innerWidth - 0.5;
+        const y = event.clientY / window.innerHeight - 0.5;
+        for (const el of tilts) {
+          el.style.setProperty('--tilt-y', `${(x * 22).toFixed(2)}deg`);
+          el.style.setProperty('--tilt-x', `${(-y * 12).toFixed(2)}deg`);
+        }
+      });
+    },
+    { passive: true },
+  );
+}
