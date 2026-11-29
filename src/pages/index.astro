@@ -279,7 +279,15 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
     <span class="tall t-left" aria-hidden="true"></span>
     <span class="tall t-right" aria-hidden="true"></span>
     <h2 id="closing-title" class="visually-hidden">Get in touch</h2>
-    <button class="say-hi" type="button" data-open="contact-dialog">Say hi</button>
+    <div class="cta">
+      <svg class="cta-arrow" viewBox="0 0 220 160" aria-hidden="true">
+        <path class="shaft" d="M14 26 C 80 6, 150 30, 190 112" pathLength="1"></path>
+        <path class="head" d="M164 104 L 192 118 L 200 86" pathLength="1"></path>
+      </svg>
+      <button class="say-hi" type="button" data-open="contact-dialog">
+        <span>Contact me!</span>
+      </button>
+    </div>
   </section>
 </Base>
 
@@ -963,27 +971,122 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
     transform: translateY(calc((1 - var(--p, 1)) * 85%));
   }
 
-  .say-hi {
+  .cta {
     position: absolute;
     top: 12%;
     left: 50%;
-    width: clamp(10rem, 24vw, 21rem);
+    width: clamp(11rem, 26vw, 22rem);
     aspect-ratio: 1;
+    transform: translate(-50%, calc((1 - var(--p, 1)) * 40%)) scale(calc(0.7 + var(--p, 1) * 0.3));
+  }
+
+  .say-hi {
+    position: relative;
+    width: 100%;
+    height: 100%;
     border: 0;
     border-radius: 50%;
-    background: var(--ink);
+    background: var(--teal);
     color: var(--white);
     font: inherit;
-    font-size: clamp(2.2rem, 1.4rem + 3vw, 4.5rem);
+    font-size: clamp(1.6rem, 1rem + 2.4vw, 3.4rem);
     font-weight: 700;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
+    line-height: 1;
     cursor: pointer;
-    transform: translate(-50%, calc((1 - var(--p, 1)) * 40%)) scale(calc(0.7 + var(--p, 1) * 0.3));
-    transition: background-color 0.3s;
+    box-shadow: 0 1.25rem 2.5rem -1rem rgb(6 26 30 / 0.45);
+    transition:
+      background-color 0.3s,
+      transform 0.5s var(--ease);
+  }
+
+  .say-hi span {
+    display: inline-block;
+    padding-inline: 0.6em;
+  }
+
+  .say-hi::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--teal);
+    opacity: 0;
+  }
+
+  .live .say-hi::before {
+    animation: ring 2.2s ease-out infinite;
   }
 
   .say-hi:hover {
-    background: var(--teal);
+    background: var(--ink);
+    transform: scale(1.05);
+  }
+
+  .say-hi:hover::before {
+    background: var(--ink);
+  }
+
+  /* Curved arrow pointing at the button from the upper left. */
+  .cta-arrow {
+    position: absolute;
+    right: 88%;
+    bottom: 62%;
+    width: clamp(6rem, 15vw, 13rem);
+    overflow: visible;
+  }
+
+  .cta-arrow path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :global(.js) .cta-arrow path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+
+  :global(.js) .live .cta-arrow .shaft {
+    animation: draw-arrow 0.9s var(--ease) 0.2s forwards;
+  }
+
+  :global(.js) .live .cta-arrow .head {
+    animation: draw-arrow 0.4s var(--ease) 1s forwards;
+  }
+
+  .live .cta-arrow {
+    animation: nudge 1.4s ease-in-out 1.4s infinite;
+  }
+
+  @keyframes draw-arrow {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes nudge {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(10px, 9px);
+    }
+  }
+
+  @keyframes ring {
+    0% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.35);
+    }
   }
 
   /* Wider screens */
@@ -1076,6 +1179,10 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
       left: 0;
       right: 0;
       bottom: var(--edge);
+    }
+
+    .cta {
+      top: 30%;
     }
 
     .t-left {
@@ -1233,6 +1340,11 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
     .feed,
     .ready {
       opacity: 1;
+    }
+
+    :global(.js) .cta-arrow path {
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
     }
   }
 </style>
