@@ -320,7 +320,7 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
     position: absolute;
     top: 3.5rem;
     right: 2%;
-    height: calc(100svh - 6rem);
+    height: min(calc(100svh - 6rem), calc(40vw * 760 / 560));
     aspect-ratio: 560 / 760;
     transform: translateY(calc(var(--p, 0) * -22vh)) rotate(calc(var(--p, 0) * -6deg));
     transform-origin: 40% 0;
@@ -990,7 +990,7 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
   @media (min-width: 60rem) {
     .name {
       right: auto;
-      width: min(58%, 62rem);
+      width: min(54%, 60rem);
       margin: 0;
     }
 
@@ -1009,6 +1009,22 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
     }
   }
 
+  /* Phones and tablets: the arm sits below the name */
+  @media (max-width: 59.99rem) {
+    .name {
+      top: 6rem;
+    }
+
+    .arm {
+      top: auto;
+      bottom: 6svh;
+      right: auto;
+      left: 50%;
+      height: min(50svh, 100vw);
+      margin-left: calc(min(50svh, 100vw) * -0.5 * 560 / 760);
+    }
+  }
+
   /* Phones */
   @media (max-width: 47.99rem) {
     .hero {
@@ -1019,14 +1035,6 @@ const tools = ['Python', 'NumPy', 'SVM', 'Random Forest', 'MiniRocket', 'Game-tr
       top: 6rem;
     }
 
-    .arm {
-      top: auto;
-      bottom: 6svh;
-      right: auto;
-      left: 50%;
-      height: 56svh;
-      margin-left: calc(-28svh * 560 / 760);
-    }
 
     .s-arch {
       left: 30%;
